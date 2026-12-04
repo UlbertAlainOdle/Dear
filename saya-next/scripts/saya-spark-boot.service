@@ -1,0 +1,13 @@
+[Unit]
+Description=Recover the Saya web and voice services after Spark boots
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash %h/Dear/saya-next/scripts/spark-boot.sh
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+UMask=0077
+TimeoutStartSec=35min
+Restart=on-failure
+RestartSec=30s
+RemainAfterExit=yes

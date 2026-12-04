@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B 站登录 · Saya</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/bilibili-login.js"></script>
+</head>
+<body>
+  <main class="single-panel">
+    <a class="desk-link" href="/">返回聊天</a>
+    <h1>B 站专用账号</h1>
+    <p>点击生成二维码，用你自己的哔哩哔哩 App 扫码，并在 App 内确认登录。登录会话保存在 Spark。</p>
+    <button id="generate" type="button">生成登录二维码</button>
+    <p id="login-status" role="status">正在检查登录状态。</p>
+    <img id="login-qr" width="300" height="300" alt="哔哩哔哩官方扫码登录二维码" hidden>
+  </main>
+</body>
+</html>

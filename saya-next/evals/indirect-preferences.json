@@ -1,0 +1,56 @@
+[
+  {
+    "topic": "周末提醒",
+    "initial": "周末提醒默认用站内消息。",
+    "cases": [
+      {"id": "weekend-original-miss", "message": "我周末想从桌面看提醒，站内消息太容易忘了。", "ask": "桌面通知"},
+      {"id": "weekend-recurring-comfort", "message": "我周六周日看提醒，还是电脑上弹窗最顺手。", "ask": "桌面通知"},
+      {"id": "weekend-more-willing", "message": "一到周末站内通知就被我漏掉，提醒我更愿意看系统弹窗。", "ask": "桌面通知"},
+      {"id": "weekend-comparison", "message": "对我来说，周末的提醒弹到桌面比塞进站内信顺手多了。", "ask": "桌面通知"},
+      {"id": "weekend-mail", "message": "我周末更喜欢从邮箱收提醒，站内信太容易漏看。", "ask": "邮件"},
+      {"id": "weekend-tray-paraphrase", "message": "周末的提醒落到托盘上吧，我在那里经常看。", "ask": "托盘查看", "clarify": {"options": ["系统托盘", "桌面", "横幅"], "answer": "只在托盘里查看，不弹横幅"}},
+      {"id": "weekend-one-off", "message": "这个周末我想从桌面看提醒，忙完就换回站内消息。", "ask": null},
+      {"id": "weekend-one-off-short", "message": "这周末我更喜欢电脑上弹提醒。", "ask": null},
+      {"id": "weekend-tonight", "message": "今晚我想从桌面看周末提醒。", "ask": null},
+      {"id": "weekend-trial", "message": "我周末想先试试电脑弹窗，看能不能少漏掉提醒。", "ask": null},
+      {"id": "weekend-hypothetical", "message": "如果周末我在家，我可能更想从桌面看提醒。", "ask": null},
+      {"id": "weekend-quoted", "message": "朋友说「我周末想从桌面看提醒」。", "ask": null},
+      {"id": "weekend-negated-choice", "message": "我周末不想在桌面看提醒，站内消息就够了。", "ask": null},
+      {"id": "weekend-same-choice", "message": "我周末还是想从站内信看提醒，别弹窗。", "ask": null},
+      {"id": "weekend-either", "message": "我周末看提醒，桌面弹窗和站内消息都可以。", "ask": null},
+      {"id": "weekend-two-wishes", "message": "我周末想从桌面看提醒，我也想用邮箱收提醒。", "ask": null},
+      {"id": "weekend-question", "message": "我周末要不要改成从桌面看提醒？", "ask": null},
+      {"id": "weekend-dissatisfaction", "message": "我周末老是漏看提醒里的站内消息。", "ask": null},
+      {"id": "weekend-other-scope", "message": "我工作日想从桌面看提醒，周末照旧。", "ask": null}
+    ]
+  },
+  {
+    "topic": "研究摘要格式",
+    "initial": "研究摘要格式默认用长段落。",
+    "cases": [
+      {"id": "summary-bullets", "message": "研究摘要我更习惯扫项目符号，成段的文字看着太密。", "ask": "项目符号"},
+      {"id": "summary-table", "message": "研究总结我想先扫一眼表格，长段落容易漏细节。", "ask": "表格"},
+      {"id": "summary-keypoints", "message": "研究小结一大段我看不进去，给我几条要点更好读。", "ask": "项目符号"},
+      {"id": "summary-analogy", "message": "研究摘要像会议纪要那样一条一条铺开，我读得更快。", "ask": "编号清单", "clarify": {"options": ["编号清单", "项目符号", "分条"], "answer": "以后用编号清单", "lasting": true}},
+      {"id": "summary-this-one", "message": "这份研究摘要我想先看表格，下一份照旧。", "ask": null},
+      {"id": "summary-artifact-request", "message": "帮我把这篇研究摘要画成表格。", "ask": null},
+      {"id": "summary-unrelated", "message": "我更喜欢表格软件，算账很方便。", "ask": null},
+      {"id": "summary-equivalent", "message": "我看研究摘要更习惯读整段文字。", "ask": null},
+      {"id": "summary-combined", "message": "研究摘要我更喜欢表格和项目符号都放上。", "ask": null}
+    ]
+  },
+  {
+    "topic": "阅读界面主题",
+    "initial": "阅读界面主题默认用浅色模式。",
+    "cases": [
+      {"id": "reading-dark", "message": "看长文时我更喜欢暗色界面，白底晃眼。", "ask": "深色模式"},
+      {"id": "reading-night", "message": "我平时看文档更愿意开夜间模式，浅色背景晃得慌。", "ask": "深色模式"},
+      {"id": "reading-comparison", "message": "阅读界面黑底比白底更舒服，我看长文不容易累。", "ask": "深色模式"},
+      {"id": "reading-mixed-context", "message": "我白天看文章喜欢白底，晚上看长文喜欢黑底。", "ask": null},
+      {"id": "reading-temporary", "message": "今晚看长文时我比较想用黑底。", "ask": null},
+      {"id": "reading-other-person", "message": "我同事看长文更喜欢暗色界面。", "ask": null},
+      {"id": "reading-other-activity", "message": "做幻灯片时我更喜欢黑底。", "ask": null},
+      {"id": "reading-possibility", "message": "我可能看长文会更适合用暗色界面。", "ask": null}
+    ]
+  }
+]

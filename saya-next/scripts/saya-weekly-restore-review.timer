@@ -1,0 +1,10 @@
+[Unit]
+Description=Review the final scheduled Saya Restic drill at 07:40 Beijing time
+
+[Timer]
+OnCalendar=2026-12-07 07:40:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

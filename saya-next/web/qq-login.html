@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saya · QQ 连接与设定</title><script defer src="/qq-login/login.js"></script>
+<script defer src="/workspace-navigation.js?v=1"></script>
+<script defer src="/qq-workspace-settings.js?v=1"></script>
+<style>body{font:16px system-ui,sans-serif;color:#172638;background:#f2f5fa;margin:0;padding:2rem}
+main{max-width:29rem;margin:5vh auto;background:white;padding:2rem;border-radius:1rem;box-shadow:0 5px 25px #17263814}
+img{max-width:100%;width:320px;height:auto}button{font:inherit;padding:.6rem 1rem}p{line-height:1.5}
+section,details{margin-top:1.25rem}
+summary{cursor:pointer}
+#qq-policy-form fieldset{display:grid;gap:.6rem;margin:1rem 0;padding:.8rem;border:1px solid #b5c2d4;border-radius:.5rem;min-width:0}
+#qq-policy-form fieldset label:not(.policy-source){display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;justify-content:space-between}
+#qq-policy-form input{font:inherit;max-width:100%}
+#qq-policy-form input[type=number]{width:5rem}
+#qq-policy-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+@media(max-width:480px){body{padding:.7rem}main{margin:.5rem auto;padding:1rem}}</style></head>
+<body><main><a href="/static/Chat4o5-Modern.html" data-saya-chat-link>返回聊天</a>
+<p data-saya-chat-link-status role="status"></p>
+<h1>QQ 连接与设定</h1>
+<p><a href="/qq-login/official/">官方 QQ Bot 配置与配对</a></p>
+<h2>NapCat 扫码</h2><p id="status" role="status">正在读取登录状态。</p>
+<img id="qr" alt="手机 QQ 扫码登录二维码" hidden><p><button id="refresh" type="button">刷新二维码</button></p>
+<p><a href="/qq-login/settings-export/saya-settings.json" download>下载 Saya 设定</a></p>
+<form id="settings-import">
+<label for="settings-file">更新 Saya 设定</label>
+<p><input type="file" id="settings-file" accept=".json,application/json" required></p>
+<p><button type="submit">应用同名文件</button>
+<button id="settings-restore" type="button">恢复导入前的设定</button></p>
+<p id="settings-result" role="status" aria-live="polite"></p>
+</form>
+<section id="qq-proactive" aria-labelledby="proactive-heading"><h2 id="proactive-heading">QQ 主动互动</h2>
+<p>允许 Saya 在你一段时间没发消息、又有合适话题时主动开口。</p>
+<p>官方 QQ 的手机送达取决于平台支持情况。下方显示 Saya 的开关和执行记录。</p>
+<p id="proactive-status" role="status">正在读取主动互动状态。</p>
+<p><button id="proactive-switch" type="button" disabled>开启主动互动</button>
+<button id="proactive-refresh" type="button">刷新状态</button></p>
+<details id="qq-policy-details">
+<summary>时段、频率和话题</summary>
+<form id="qq-policy-form">
+<p id="qq-policy-version"></p>
+<fieldset disabled id="qq-policy-fields">
+<legend>时间与频率</legend>
+<label>至少空闲（分钟）<input name="min_idle_minutes" type="number" min="1" max="1440" required></label>
+<label>两次消息至少间隔（分钟）<input name="min_gap_minutes" type="number" min="0" max="1440" required></label>
+<label>每天最多发送（条）<input name="daily_limit" type="number" min="0" max="10" required></label>
+<label>免打扰开始（整点）<input name="quiet_start" type="number" min="0" max="23" required></label>
+<label>免打扰结束（整点）<input name="quiet_end" type="number" min="0" max="23" required></label>
+<label>时区<input name="timezone" type="text" placeholder="Asia/Shanghai" maxlength="80" required></label>
+<p>开始与结束相同表示全天可检查，仍受空闲时间和每日上限限制。</p>
+</fieldset>
+<fieldset disabled id="qq-policy-sources">
+<legend>可以主动聊起的内容</legend>
+<label class="policy-source"><input name="source_context" type="checkbox"> 近期私聊</label>
+<label class="policy-source"><input name="source_projects" type="checkbox"> 已跟进的项目</label>
+<label class="policy-source"><input name="source_dates" type="checkbox"> 日期提醒</label>
+<label class="policy-source"><input name="source_dream" type="checkbox"> 梦境</label>
+</fieldset>
+<div id="qq-policy-review" aria-live="polite" hidden>
+<p>本次会写入 Saya 设定的变化</p>
+<ul id="qq-policy-differences"></ul>
+</div>
+<p id="qq-policy-actions"><button id="qq-policy-preview" type="submit" disabled>查看改动</button>
+<button id="qq-policy-save" type="button" disabled>应用改动</button>
+<button id="qq-policy-reload" type="button">重新读取设定</button></p>
+<p id="qq-policy-result" role="status"></p>
+</form></details>
+</section>
+<section id="private-attachments" aria-label="私人附件"><h2>私人附件</h2>
+<p>在官方 Bot 私聊直接发表情。Saya 会看图接话，值得留下的原文件会出现在这里。想指定保存时，可以随图片附上「这张帮我留着」。</p>
+<form id="attachments-search"><label for="attachments-query">搜索私人附件</label>
+<input id="attachments-query" type="search" maxlength="96" placeholder="图片说明或关联记忆">
+<button type="submit">搜索</button></form>
+<p id="attachments-status" role="status"></p><ul id="attachments-list"></ul>
+</section></main></body></html>

@@ -1,0 +1,12 @@
+{
+  "$id": "urn:saya-next:memory-source",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["memory_id", "version", "source_session_id", "source_message_id"],
+  "properties": {
+    "memory_id": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "source_session_id": {"type": ["string", "null"]},
+    "source_message_id": {"type": ["string", "null"]}
+  }
+}

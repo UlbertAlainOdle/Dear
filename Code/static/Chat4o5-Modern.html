@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="en" data-saya-window="waiting">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+    <meta http-equiv="Pragma" content="no-cache"/>
+    <meta http-equiv="Expires" content="0"/>
+    <title>Digital Human Chat Interface (Modern)</title>
+    <style>html[data-saya-window="waiting"] body > :not(#saya-web-window-gate){display:none!important}#saya-web-window-gate{display:none;position:fixed;inset:0;width:100%;z-index:2147483000}html[data-saya-window="waiting"] #saya-web-window-gate{display:flex;min-height:100vh;align-items:center;justify-content:center;background:#171717;color:#eee;font:16px system-ui}#saya-web-window-gate section{max-width:620px;padding:32px}#saya-window-retry{padding:10px 18px;margin-top:16px;cursor:pointer;border:0;border-radius:10px;background:#eee;color:#171717}</style>
+    <script defer src="/static/js/web_window.js?v=20261028-runtime-final"></script>
+    <script type="application/x-saya-boot" data-settings-bootstrap="1" data-web-boot-src="/static/js/local_settings.js?v=20261028-runtime-final"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://unpkg.com/three@0.106.2/build/three.min.js"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://unpkg.com/three@0.106.2/examples/js/loaders/TGALoader.js"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://unpkg.com/three@0.106.2/examples/js/loaders/RGBELoader.js"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://unpkg.com/three@0.106.2/examples/js/loaders/EXRLoader.js"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://unpkg.com/three@0.106.2/examples/js/controls/OrbitControls.js"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://unpkg.com/three@0.106.2/examples/js/libs/mmdparser.min.js"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://unpkg.com/three@0.106.2/examples/js/loaders/MMDLoader.js"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://unpkg.com/three@0.106.2/examples/js/animation/CCDIKSolver.js"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://unpkg.com/three@0.106.2/examples/js/animation/MMDPhysics.js"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://unpkg.com/three@0.106.2/examples/js/animation/MMDAnimationHelper.js"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://cdn.jsdelivr.net/gh/kripken/ammo.js@HEAD/builds/ammo.js"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <!-- g22-20260811-ai-memory-compression -->
+    <link rel="stylesheet" href="/static/css/style.css?v=g59-qq-settings-icons">
+    <link rel="stylesheet" href="/static/css/voice_settings.css?v=20261008-1">
+    <link rel="stylesheet" href="/static/css/chat_experience.css?v=20261010-spectrum-compact">
+    <link rel="stylesheet" href="/static/css/memory_policy.css?v=20261012-1">
+    <link rel="stylesheet" href="/static/css/chat_agents.css?v=20261023-1">
+    <link rel="stylesheet" href="/static/css/qq_settings.css?v=20261028-search-providers">
+</head>
+<body>
+<div id="saya-web-window-gate" role="status"><section><h1>唯一聊天窗口</h1><p id="saya-window-message">正在连接本机服务…</p><button id="saya-window-retry" type="button">重新尝试</button><p>关闭原聊天页面后可在此浏览器进入；不会强制中断原页面正在生成的回复。</p></section></div>
+
+<div id="file-drop-overlay" class="file-drop-overlay" aria-hidden="true">
+    <div class="file-drop-card">
+        <div class="file-drop-icon"><span class="icn icn-plus icn-lg" style="width:34px;height:34px;"></span></div>
+        <div class="file-drop-title">Drop to attach</div>
+        <div class="file-drop-subtitle">Images and supported text/code files · 10 MB maximum</div>
+    </div>
+</div>
+
+<div class="app-container">
+    <!-- LEFT PANEL -->
+    <aside class="model-panel">
+        <div class="model-header">
+            <h2>Saya+</h2>
+            <div class="model-header-actions" aria-label="Sidebar controls">
+                <button class="sidebar-icon-button" id="search-peek-card" onclick="openChatSearch()" title="Search" aria-label="Search">
+                    <span class="icn icn-search" aria-hidden="true"></span>
+                </button>
+                <button class="sidebar-icon-button sidebar-toggle-button" id="btn-toggle-sidebar-panel" onclick="toggleSidebar()" title="Hide Sidebar" aria-label="Hide Sidebar">
+                    <span class="icn icn-sidebar-collapse icn-sm" aria-hidden="true"></span>
+                </button>
+            </div>
+            <!-- Reload button removed, moved to right-click on model -->
+        </div>
+        
+        <!-- Hidden behind the floating 3D model; drag the model away to reveal it. -->
+        <div class="model-behind-space">
+            <div class="home-card-grid">
+                <button class="home-action-card checkin-peek-card" id="checkin-peek-card" onclick="openCheckinModal()" title="Daily">
+                    <div class="home-card-title"><span class="icn icn-calendar" aria-hidden="true"></span>Daily</div>
+                    <div class="home-card-meta" id="checkin-peek-time">Loading...</div>
+                    <div class="home-card-meta" id="checkin-peek-status">Today: --</div>
+                    <div class="home-card-dots" id="checkin-peek-dots"></div>
+                </button>
+                <button class="home-action-card compact-home-card" onclick="openRolesModal()" title="Roles">
+                    <div class="home-card-title"><span class="icn icn-users" aria-hidden="true"></span>Roles</div>
+                </button>
+                <button class="home-action-card compact-home-card" onclick="openRoomsModal()" title="Rooms">
+                    <div class="home-card-title"><span class="icn icn-home" aria-hidden="true"></span>Rooms</div>
+                </button>
+                <button class="home-action-card compact-home-card" onclick="openToolsModal()" title="Tools">
+                    <div class="home-card-title"><span class="icn icn-tool" aria-hidden="true"></span>Tools</div>
+                </button>
+                <button class="home-action-card compact-home-card" onclick="openMoreModal(this)" title="More">
+                    <div class="home-card-title"><span class="icn icn-more" aria-hidden="true"></span>More</div>
+                </button>
+            </div>
+        </div>
+
+        <div class="history-log-box" id="session-list">
+            <div class="history-header">
+                <span>Conversation History</span>
+                <button class="btn-new-session" onclick="createNewSession()"><span class="icn icn-plus icn-sm" aria-hidden="true"></span>New</button>
+            </div>
+            <!-- Sessions will appear here -->
+        </div>
+        <div class="user-profile-card" id="user-profile-card" onclick="openUserProfileModal(event)">
+            <div class="user-profile-main">
+                <div class="user-profile-avatar">
+                    <img id="user-profile-avatar-img" alt="">
+                    <span id="user-profile-avatar-fallback">D</span>
+                </div>
+                <div class="user-profile-copy">
+                    <div id="user-profile-name" class="user-profile-name">Doctor</div>
+                    <div class="user-profile-subtitle">Active profile</div>
+                </div>
+            </div>
+            <button class="btn-settings user-settings-button" onclick="toggleSettings(event)" title="Settings" aria-label="Settings">
+                <span class="icn icn-gear" aria-hidden="true"></span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- RIGHT PANEL -->
+    <main class="interaction-panel">
+        
+        <!-- HISTORY CHAT -->
+        <section id="chat-section" class="panel-section">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <button id="btn-toggle-sidebar-chat" class="sidebar-icon-button" onclick="toggleSidebar()" title="Show Sidebar" aria-label="Show Sidebar">
+                        <span class="icn icn-sidebar-expand icn-sm" aria-hidden="true"></span>
+                    </button>
+                    <!-- Model Selector -->
+                    <select id="model-select" onchange="handleModelChange(this)" title="Chat model">
+                        <option value="qwen3_30b_q5">Qwen3 30B Q5</option>
+                        <option value="mistral_22b_q6">Mistral 22B Q6</option>
+                        <option value="mistral_22b_q5">Mistral 22B Q5</option>
+                        <option value="saya_r1_q5">Saya R1 q5</option>
+                        <option value="api">API</option>
+                    </select>
+                </div>
+                <div class="action-buttons" id="chat-action-area" style="display: flex; align-items: center; gap: 15px;">
+                    <button id="learner-activity-button" class="learner-activity-button" type="button" onclick="openLearnerActivityModal()" title="Learner activity" aria-label="Open Learner activity">
+                        <span class="learner-activity-icon" id="learner-activity-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <path d="M4.25 6.25c2.75-.45 5.15.05 7.75 1.72v10.28c-2.6-1.67-5-2.17-7.75-1.72V6.25Z"></path>
+                                <path d="M19.75 6.25c-2.75-.45-5.15.05-7.75 1.72v10.28c2.6-1.67 5-2.17 7.75-1.72V6.25Z"></path>
+                                <path class="learner-spark" d="M18.4 2.75v2.5M17.15 4h2.5"></path>
+                            </svg>
+                            <i id="learner-activity-dot"></i>
+                        </span>
+                        <span class="learner-activity-copy"><span id="learner-activity-label">Learner</span><small id="learner-activity-subtitle">All caught up</small></span>
+                        <strong id="learner-activity-count" hidden>0</strong>
+                    </button>
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <!-- Lock button removed -->
+                        <!-- Mood panel removed as requested -->
+                    </div>
+                    <!-- <button id="btn-life-quests" onclick="openQuestModal()" title="Life quests" style="font-size: 1.2rem; cursor: pointer; background:none; border:none;">📜</button> REMOVED as requested -->
+                </div>
+            </div>
+            <div id="chat-content" class="scrollable-content"></div>
+        </section>
+
+        <!-- AI TRANSLATION REMOVED -->
+
+        <!-- INPUT AREA -->
+        <footer class="input-area" id="input-area">
+             <!-- Pending Attachment Preview -->
+            <div id="attachment-preview" style="display: none; width: 100%; max-width: 800px; padding: 10px; border-radius: 8px; margin-bottom: 10px; align-items: center; gap: 10px;">
+                <img id="preview-img" src="" style="height: 40px; border-radius: 4px; display: none;">
+                <div id="preview-text" style="font-size: 0.8rem; color: #ccc; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+                <button class="ibtn" onclick="clearAttachment()" title="Remove attachment" aria-label="Remove attachment"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+            </div>
+            
+            <div class="input-suggestion-strip" id="input-suggestion-strip"></div>
+
+            <!-- Connect-more-tools row: idle state (input empty + unfocused) -->
+            <div class="connect-tools-row" id="connect-tools-row">
+                <button class="ctr-chip" type="button" onclick="openAnkiRoleModal()"><img class="brand-icon" src="/static/icons/anki.svg" alt="" aria-hidden="true">Anki</button>
+                <button class="ctr-chip" type="button" onclick="openVideoRecommendationsModal()"><img class="brand-icon" src="/static/icons/youtube.svg" alt="" aria-hidden="true">YouTube</button>
+                <button class="ctr-chip" type="button" onclick="openAssistantRoleModal()"><img class="brand-icon" src="/static/icons/obsidian.svg" alt="" aria-hidden="true">Obsidian</button>
+                <button class="ctr-chip" type="button" onclick="bridgeOpenConsole()"><img class="brand-icon" src="/static/icons/minecraft.svg" alt="" aria-hidden="true">Minecraft</button>
+            </div>
+
+            <div class="input-bar">
+                <div id="agent-mention-menu" class="agent-mention-menu" role="listbox" aria-label="选择智能体" hidden></div>
+                <textarea id="user-input" placeholder="Ask anything..." rows="1"></textarea>
+                <div class="composer-tools">
+                <button type="button" class="btn-upload" id="agent-mention-button" title="@ 智能体" aria-label="选择回复的智能体">@</button>
+                <button class="btn-upload" onclick="triggerUpload()" title="Upload File">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                </button>
+                <input type="file" id="file-upload" accept="image/*,.txt,.py,.md,.js,.html,.css,.json,.c,.cpp,.h,.java,.go,.rs" style="display:none" onchange="uploadFile(this)">
+                
+                
+                <label class="thinking-picker"><span>思考</span><select id="thinking-effort" aria-label="思考程度"><option value="auto">自动</option><option value="none">关闭</option><option value="low">轻度</option><option value="high">深度</option><option value="max">最高</option></select></label>
+                <div class="mode-ring-wrapper">
+                    <svg class="mode-progress-ring" width="18" height="18" viewBox="0 0 20 20" title="Conversation progress">
+                        <circle class="mode-ring-bg" cx="10" cy="10" r="9" fill="none" stroke-width="3"/>
+                        <circle class="mode-ring-fg" cx="10" cy="10" r="9" fill="none" stroke-width="3" id="mode-progress-circle"/>
+                    </svg>
+                    <span class="mode-ring-pct" id="mode-ring-pct">0%</span>
+                </div>
+                </div>
+                <div class="composer-actions">
+                <button type="button" id="mood-chip" class="mood-chip" aria-label="查看当前会话心情数值" onclick="openCompanionSettingsModal(true)"></button>
+                <button class="btn-send" id="send-btn" onclick="sendMessage()" title="Send" aria-label="Send">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                </button>
+                <button class="btn-stop" id="chat-stop-btn" onclick="stopGeneration()" title="停止生成" aria-label="Stop generating" hidden>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+                </button>
+                </div>
+            </div>
+            <div id="agent-reply-hint" class="agent-reply-hint" aria-live="polite">未 @ 时由 Saya 回复；@ 几位就收到几条回复。</div>
+        </footer>
+    </main>
+</div>
+
+<!-- SETTINGS MENU -->
+<div class="settings-menu" id="settings-menu">
+    <button type="button" class="settings-item" onclick="openPromptModal()"><span class="icn icn-note icn-sm" aria-hidden="true"></span>System Prompt</button>
+    <button type="button" class="settings-item" onclick="openSayaStyleModal()"><span class="icn icn-user icn-sm" aria-hidden="true"></span>Saya Style</button>
+    <button type="button" class="settings-item" onclick="openSettingsWorkspace('agents')"><span class="icn icn-star icn-sm" aria-hidden="true"></span>智能体 Agents</button>
+    <button type="button" class="settings-item" onclick="openSettingsWorkspace('qq')"><span class="icn icn-chat icn-sm" aria-hidden="true"></span>QQ 接入</button>
+    <button type="button" class="settings-item" onclick="openApiSettingsModal()"><span class="icn icn-key icn-sm" aria-hidden="true"></span>LLM API</button>
+    <button type="button" class="settings-item" onclick="openCompanionSettingsModal()"><span class="icn icn-heart icn-sm" aria-hidden="true"></span>Companion 陪伴特性</button>
+    <button type="button" class="settings-item" onclick="openOtherApiSettingsModal()"><span class="icn icn-globe icn-sm" aria-hidden="true"></span>Other API</button>
+    <button type="button" class="settings-item" onclick="openSettingsWorkspace('voice')"><span class="icn icn-volume icn-sm" aria-hidden="true"></span>Voice 语音</button>
+    <button type="button" class="settings-item" onclick="openTokenLimitsModal()"><span class="icn icn-zap icn-sm" aria-hidden="true"></span>Token Limits</button>
+    <button type="button" class="settings-item" onclick="openModeSettingModal()"><span class="icn icn-sliders icn-sm" aria-hidden="true"></span>Mode Setting</button>
+    <button type="button" class="settings-item" onclick="openBackupRestoreModal()"><span class="icn icn-shield icn-sm" aria-hidden="true"></span>Backup &amp; Restore</button>
+</div>
+
+<!-- SETTINGS WORKSPACE: unifies every settings page behind one left-nav -->
+<div class="modal-overlay" id="settings-workspace-modal">
+    <div class="modal-content advanced-modal-content dialog-workspace settings-workspace-content">
+        <div class="modal-header">
+            <button type="button" class="modal-back-btn" id="settings-back-btn" hidden onclick="settingsNavigateBack()"><span class="icn icn-chevron-left icn-sm" aria-hidden="true"></span>Back</button>
+            <span id="settings-workspace-title">Settings</span>
+            <button onclick="closeSettingsWorkspace()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="settings-layout">
+            <nav class="settings-nav" id="settings-nav" aria-label="Settings categories">
+                <button type="button" class="settings-nav-item" data-pane="prompt"><span class="icn icn-note icn-sm" aria-hidden="true"></span>System Prompt</button>
+                <button type="button" class="settings-nav-item" data-pane="style"><span class="icn icn-star icn-sm" aria-hidden="true"></span>Saya Style</button>
+                <button type="button" class="settings-nav-item" data-pane="agents"><span class="icn icn-star icn-sm" aria-hidden="true"></span>智能体 Agents</button>
+                <button type="button" class="settings-nav-item" data-pane="qq"><span class="icn icn-chat icn-sm" aria-hidden="true"></span>QQ 接入</button>
+                <button type="button" class="settings-nav-item" data-pane="companion"><span class="icn icn-heart icn-sm" aria-hidden="true"></span>Companion 陪伴</button>
+                <button type="button" class="settings-nav-item" data-pane="llm"><span class="icn icn-key icn-sm" aria-hidden="true"></span>LLM API</button>
+                <button type="button" class="settings-nav-item" data-pane="other"><span class="icn icn-globe icn-sm" aria-hidden="true"></span>Other API</button>
+                <button type="button" class="settings-nav-item" data-pane="voice"><span class="icn icn-volume icn-sm" aria-hidden="true"></span>Voice 语音</button>
+                <button type="button" class="settings-nav-item" data-pane="limits"><span class="icn icn-sliders icn-sm" aria-hidden="true"></span>Token Limits</button>
+                <button type="button" class="settings-nav-item" data-pane="mode"><span class="icn icn-zap icn-sm" aria-hidden="true"></span>Mode Setting</button>
+                <button type="button" class="settings-nav-item" data-pane="backup"><span class="icn icn-shield icn-sm" aria-hidden="true"></span>Backup &amp; Restore</button>
+            </nav>
+            <div class="settings-panes" id="settings-panes">
+                <section class="settings-pane qq-settings-pane" data-pane="qq" hidden>
+                    <div class="qq-settings-heading">
+                        <div><h3>QQ 接入</h3><p class="form-help">主人 QQ 私聊可用 /settings 查看、/set memory on 等修改。这里自动同步；有未保存修改时保留表单并提示冲突。</p></div>
+                        <span id="qq-settings-status" class="qq-settings-badge" role="status">读取中</span>
+                    </div>
+                    <div class="qq-settings-identity" id="qq-settings-identity">正在读取账号信息…</div>
+                    <p class="form-help" id="qq-settings-capabilities"></p>
+                    <section class="settings-card">
+                        <div class="section-title">共享默认 · 网页与 QQ</div>
+                        <p class="form-help">保存共享默认后，QQ 可逐项选择跟随。网页只有开启下面的选项才跟随；否则仍使用网页聊天原来的设置。环境模型凭据优先，密钥只保存到服务端，不作为设置返回。</p>
+                        <form id="qq-shared-form">
+                            <fieldset id="qq-shared-fields" disabled>
+                                <label class="qq-shared-follow"><input type="checkbox" id="qq-shared-web-follow">网页普通聊天跟随共享默认（包含服务端模型凭据）</label>
+                                <div id="qq-shared-values" class="qq-settings-numbers"></div>
+                                <div class="qq-settings-actions"><button type="submit" class="workspace-primary-action">保存共享默认</button><button type="button" class="workspace-secondary-action" id="qq-shared-refresh">重新读取</button></div>
+                            </fieldset>
+                            <p class="form-help" id="qq-shared-feedback" role="status" aria-live="polite">尚未读取共享默认。</p>
+                        </form>
+                    </section>
+                    <form id="qq-settings-form">
+                        <fieldset id="qq-settings-fields" disabled>
+                            <div class="settings-card"><div class="section-title">QQ 设置来源</div><p class="form-help">勾选表示跟随共享默认；不勾选表示 QQ 独立覆写。命令可用 /set thinking inherit 恢复跟随，指定具体值则改为独立覆写。旧设置保持独立，直到你主动勾选。</p><div id="qq-inherit-fields" class="qq-inherit-grid"></div></div>
+                            <div class="settings-card">
+                                <div class="section-title">连接与记忆</div>
+                                <div class="form-row">
+                                    <div><label class="form-label" for="qq-control-enabled">启用 QQ 自动回复</label><p class="form-help">关闭后暂停接收和回复 QQ 消息，保留账号、群授权和聊天记录。</p></div>
+                                    <label class="switch"><input type="checkbox" id="qq-control-enabled" name="enabled"><span class="switch-track"></span></label>
+                                </div>
+                                <div class="form-row">
+                                    <div><label class="form-label" for="qq-control-shared_memory">主人私聊共用长期记忆</label><p class="form-help">主人好友私聊可读写网页端长期记忆。主人身份始终识别；群聊及其他联系人仍隔离。</p></div>
+                                    <label class="switch"><input type="checkbox" id="qq-control-shared_memory" name="shared_memory"><span class="switch-track"></span></label>
+                                </div>
+                            </div>
+                            <div class="settings-card">
+                                <div class="section-title">思考、记忆与搜索（主人私聊）</div>
+                                <p class="form-help">与网页共用记忆库、检索和写入链路。数量和 token 预算是每次检索上限，模型按问题选择相关内容，不会把全部记忆无条件塞入上下文。群聊仍隔离个人记忆，游戏及外部连接器执行不开放。</p>
+                                <div class="form-row"><div><label class="form-label" for="qq-control-agent_mode">自主调用记忆与搜索工具</label><p class="form-help">按需查询、读取记忆和网页；关闭时使用固定召回与搜索模式。</p></div><label class="switch"><input type="checkbox" id="qq-control-agent_mode"><span class="switch-track"></span></label></div>
+                                <div class="form-row"><div><label class="form-label" for="qq-control-memory_write_enabled">允许保存长期记忆</label><p class="form-help">明确要求记住会按网页规则写入，候选记忆可在 QQ 确认；关闭后只读。</p></div><label class="switch"><input type="checkbox" id="qq-control-memory_write_enabled"><span class="switch-track"></span></label></div>
+                                <div class="qq-settings-numbers">
+                                    <label>DeepSeek 思考档位<select id="qq-control-thinking_effort"><option value="auto">自动</option><option value="none">关闭</option><option value="low">轻度</option><option value="high">深度</option><option value="max">最高</option></select></label>
+                                    <label>记忆召回模式<select id="qq-control-recall_mode"><option value="off">关闭</option><option value="auto">自动</option><option value="on">深度召回</option></select></label>
+                                    <label>关联记忆<select id="qq-control-graph_recall_mode"><option value="off">关闭</option><option value="auto">自动</option><option value="deep">深度</option></select></label>
+                                    <label>召回数量上限<input id="qq-control-recall_memory_count" type="number" min="1" max="200" step="1" required></label>
+                                    <label>记忆预算（token）<input id="qq-control-memory_token_budget" type="number" min="512" max="32000" step="1" required></label>
+                                    <label>输出及思考预算（token）<input id="qq-control-max_output_tokens" type="number" min="512" max="32768" step="1" required></label>
+                                    <label>网络搜索<select id="qq-control-web_search_mode"><option value="off">关闭</option><option value="auto">按需搜索</option><option value="force">每次强制搜索</option></select></label>
+                                </div>
+                                <p class="form-help">命令示例：/set thinking high、/set memories 50、/set budget 12000、/set search auto；单次操作：/recall 关键词、/search 内容、/remember 内容、/memories。</p>
+                            </div>
+                            <div class="settings-card">
+                                <div class="section-title">群聊方式</div>
+                                <div class="form-row">
+                                    <div><label class="form-label" for="qq-control-group_mention_only">仅在群内 @时回复</label><p class="form-help">开启时只回应 @机器人；关闭后回应已授权群的所有可接收文字。</p></div>
+                                    <label class="switch"><input type="checkbox" id="qq-control-group_mention_only" name="group_mention_only"><span class="switch-track"></span></label>
+                                </div>
+                                <div class="form-row">
+                                    <div><label class="form-label" for="qq-control-auto_accept_owner_invites">自动接受主人入群邀请</label><p class="form-help">主人邀请成功后开启该群回复；其他人的邀请仍待审核。</p></div>
+                                    <label class="switch"><input type="checkbox" id="qq-control-auto_accept_owner_invites" name="auto_accept_owner_invites"><span class="switch-track"></span></label>
+                                </div>
+                                <div class="form-row">
+                                    <div><label class="form-label" for="qq-control-owner_group_auto_enable">主人首次 @授权新群</label><p class="form-help">兼容 QQ 直接入群的情况。主人在新群明确 @机器人即可开启回复；不覆盖手动关闭。</p></div>
+                                    <label class="switch"><input type="checkbox" id="qq-control-owner_group_auto_enable" name="owner_group_auto_enable"><span class="switch-track"></span></label>
+                                </div>
+                            </div>
+                            <div class="settings-card">
+                                <div class="section-title">会话与响应</div>
+                                <div class="qq-settings-numbers">
+                                    <label>普通消息冷却（秒）<input class="form-control" id="qq-control-cooldown_seconds" name="cooldown_seconds" type="number" min="0" max="3600" step="0.5" required></label>
+                                    <label>保留近期上下文（轮）<input class="form-control" id="qq-control-history_turns" name="history_turns" type="number" min="1" max="50" step="1" required></label>
+                                    <label>生成等待上限（秒）<input class="form-control" id="qq-control-reply_timeout" name="reply_timeout" type="number" min="1" max="900" step="1" required></label>
+                                    <label>消息呈现<select id="qq-control-delivery_mode"><option value="chat">分段聊天，可续读</option><option value="legacy">旧文本格式</option></select></label>
+                                    <label>分消息策略<select id="qq-control-bubble_strategy"><option value="natural">自然分消息，按段落和句意</option><option value="length">按长度分段，保留原方式</option></select></label>
+                                    <label>单条长度目标（字）<input id="qq-control-bubble_chars" type="number" min="100" max="1500" step="1" required></label>
+                                    <label>每次最多消息数<input id="qq-control-reply_max_messages" type="number" min="1" max="6" step="1" required></label>
+                                </div>
+                                <div class="form-row"><div><label class="form-label" for="qq-control-reply_reference">引用原消息</label><p class="form-help">每批首条关联提问，群内只提醒一次；明确不支持引用时使用文字关联。</p></div><label class="switch"><input type="checkbox" id="qq-control-reply_reference"><span class="switch-track"></span></label></div>
+                                <div class="form-row"><div><label class="form-label" for="qq-control-task_control_enabled">任务状态与取消</label><p class="form-help">开启后可用 /status、/tasks、/cancel 查看和取消当前会话任务。已保存的记忆和已发送的消息不会自动撤回。</p></div><label class="switch"><input type="checkbox" id="qq-control-task_control_enabled"><span class="switch-track"></span></label></div>
+                                <div class="form-row"><div><label class="form-label" for="qq-control-memory_management_enabled">QQ记忆修改管理</label><p class="form-help">默认关闭。仅主人共享好友私聊可修改记忆、预览删除或“不再使用”，并确认具体条目；保存记忆关闭时仍只读。“不再使用”会从新话题继续，原聊天文件保留。</p></div><label class="switch"><input type="checkbox" id="qq-control-memory_management_enabled"><span class="switch-track"></span></label></div>
+                                <p class="form-help">自然策略会把中等长度的完整段落分条，合并碎句；旧结果保留原分段。普通聊天不主动附带操作指令或续读编号。可说“继续说”，或主动用 /topics 查询未完话题，再用 /continue 结果编号续读；不重新搜索、生成或保存记忆。结果保留24小时，每会话最多8份、全局128份。代码或链接可能超过长度目标，仍受单条硬上限限制。设置命令：/set split natural、/set delivery chat、/set quote on、/set bubble 240、/set bubbles 3。</p>
+                            </div>
+                            <div class="qq-settings-actions">
+                                <button type="submit" class="workspace-primary-action" id="qq-settings-save"><span class="icn icn-check icn-sm" aria-hidden="true"></span>保存并应用</button>
+                                <button type="button" class="workspace-secondary-action" id="qq-settings-test"><span class="icn icn-zap icn-sm" aria-hidden="true"></span>检查连接</button>
+                                <button type="button" class="workspace-secondary-action" id="qq-settings-refresh"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>重新读取</button>
+                                <button type="button" class="workspace-secondary-action" id="qq-settings-search-sync">同步网页搜索密钥</button>
+                            </div>
+                        </fieldset>
+                        <p id="qq-settings-feedback" class="form-help" role="status" aria-live="polite">设置保存到本机，应用后无需重启。</p>
+                        <fieldset class="settings-card">
+                            <legend>QQ接续网页话题</legend>
+                            <p class="form-help">仅主人好友私聊可用。明确选择后开启新的QQ话题，读取该网页会话的有界近期内容；不改网页当前会话，不保存为长期记忆。关联一小时后到期。</p>
+                            <label>主人账号 <select id="qq-context-owner" aria-label="主人账号"></select></label>
+                            <label>来源网页会话 <select id="qq-context-source" aria-label="来源网页会话"></select></label>
+                            <button type="button" id="qq-context-refresh">读取可选话题</button>
+                            <button type="button" id="qq-context-select">确认接续并开启新QQ话题</button>
+                            <button type="button" id="qq-context-off">停止接续并开启独立QQ话题</button>
+                            <p id="qq-context-feedback" class="form-help" role="status">默认不接续。原网页历史、人物设定、长期记忆和旧QQ存档均保留。</p>
+                        </fieldset>
+                        <fieldset class="settings-card" id="qq-contact-panel">
+                            <legend>好友申请审核（与入群邀请分开）</legend>
+                            <label>主人账号 <input id="qq-contact-owner" type="text" inputmode="numeric" placeholder="主人QQ号（单主人可留空）" aria-label="好友审核主人账号"></label>
+                            <button type="button" id="qq-contact-read">读取好友申请与聊天允许列表</button>
+                            <p id="qq-contact-allowed" class="form-help">接受好友不等于授权聊天或私人记忆；陌生申请不会自动通过。</p>
+                            <div id="qq-contact-items"></div>
+                            <p id="qq-contact-feedback" class="form-help" role="status">读取前不加载申请信息。群邀请继续使用原群管理审核。</p>
+                        </fieldset>
+                        <fieldset class="settings-card" id="qq-media-panel">
+                            <legend>QQ媒体（图片、文档与语音回复）</legend>
+                            <label>主人账号 <input id="qq-media-owner" type="text" inputmode="numeric" placeholder="主人QQ号（单主人可留空）"></label>
+                            <button type="button" id="qq-media-read">读取附件设置</button>
+                            <p id="qq-media-model" class="form-help">视觉模型复用现有本机API配置。</p>
+                            <label><input id="qq-media-intake" type="checkbox">允许接收附件</label>
+                            <label><input id="qq-media-images" type="checkbox">允许读取本次消息图片</label>
+                            <label><input id="qq-media-quotes" type="checkbox">允许读取已核对同会话的引用图片</label>
+                            <label><input id="qq-media-documents" type="checkbox">允许读取本次消息的TXT、PDF、DOCX文档</label>
+                            <label><input id="qq-media-docquotes" type="checkbox">允许读取已核对同会话的引用文档</label>
+                            <label><input id="qq-media-voice" type="checkbox">短回复附加本地语音（先发文字，沿用当前声音）</label>
+                            <label>附加语音的最长文字 <input id="qq-media-voicechars" type="number" min="20" max="400" value="120"></label>
+                            <label>语音最长秒数 <input id="qq-media-voiceseconds" type="number" min="5" max="60" value="30"></label>
+                            <label>等待语音生成秒数 <input id="qq-media-voicetimeout" type="number" min="5" max="120" value="45"></label>
+                            <label>临时语音保留秒数 <input id="qq-media-voiceretention" type="number" min="60" max="900" value="300"></label>
+                            <p class="form-help">语音默认关闭，需现有本地Qwen语音可用。长回复、代码和链接保留文字；生成失败或正忙时不影响文字。可在当次问题里说“不要语音”。取消后不再追加语音；已开始的合成可能自然结束，不会为此关闭共享语音服务。</p>
+                            <label>每次最多文档数 <input id="qq-media-doccount" type="number" min="1" max="3" value="2"></label>
+                            <label>单份文档上限（MiB）<input id="qq-media-docbytes" type="number" min="1" max="5" value="5"></label>
+                            <label>PDF页数上限 <input id="qq-media-docpages" type="number" min="1" max="50" value="20"></label>
+                            <label>每份文档最多提取字数 <input id="qq-media-docchars" type="number" min="100" max="24000" value="12000"></label>
+                            <label>单份文档解析超时（秒）<input id="qq-media-doctimeout" type="number" min="2" max="15" value="8"></label>
+                            <label>每次最多图片数 <input id="qq-media-count" type="number" min="1" max="4" value="2"></label>
+                            <label>单图上限（MiB）<input id="qq-media-bytes" type="number" min="1" max="10" value="8"></label>
+                            <label>合计上限（MiB）<input id="qq-media-total" type="number" min="1" max="20" value="12"></label>
+                            <label>像素上限（百万）<input id="qq-media-pixels" type="number" min="1" max="24" value="16"></label>
+                            <label>读取超时（秒）<input id="qq-media-timeout" type="number" min="3" max="30" value="15"></label>
+                            <label><input id="qq-media-confirm" type="checkbox">我已核对附件权限与限制</label>
+                            <button type="button" id="qq-media-save">确认保存附件设置</button>
+                            <p class="form-help">图片与文档分别默认关闭。支持静态JPEG、PNG、WebP及有文字层的PDF、TXT、DOCX；扫描PDF、加密文档、宏和嵌入对象不支持。超长文档明确显示为摘录，不会自动保存为长期记忆。语音识别与附件回复仍未接入。</p>
+                            <p id="qq-media-feedback" class="form-help" role="status">读取前不会修改设置。</p>
+                        </fieldset>
+                        <fieldset class="settings-card" id="qq-group-panel">
+                            <legend>逐群公共语境与记忆</legend>
+                            <p class="form-help">默认关闭，保留原按发言人隔离模式。群记忆只属于原群；私人记忆须另行逐条授权。开启需要任务控制保持开启。</p>
+                            <label>主人账号 <input id="qq-group-owner" type="text" inputmode="numeric" placeholder="主人QQ号（单主人可留空）" aria-label="群设置主人账号"></label>
+                            <button type="button" id="qq-group-read">读取已授权群</button>
+                            <label>群 <select id="qq-group-select" aria-label="选择已授权群"></select></label>
+                            <label><input type="checkbox" id="qq-group-context">共享本群当前话题的多人语境</label>
+                            <label><input type="checkbox" id="qq-group-memory">读取本群记忆及逐条授权的记录</label>
+                            <label><input type="checkbox" id="qq-group-write">允许明确命令保存本群记忆（仍受保存开关约束）</label>
+                            <label><input type="checkbox" id="qq-group-admin">允许经协议核验的群主/管理员执行群记忆写入</label>
+                            <label><input type="checkbox" id="qq-group-wake">引用本机器人已确认发出的本群消息时可唤醒（无需额外 @）</label>
+                            <label>普通成员写入授权（QQ号，以逗号分隔；只能管理自己在本群提交的记录）<input id="qq-group-writers" type="text" maxlength="2600"></label>
+                            <label>语境保留秒数 <input type="number" id="qq-group-retention" min="60" max="86400" value="3600"></label>
+                            <label>新话题空闲秒数 <input type="number" id="qq-group-idle" min="60" max="7200" value="1800"></label>
+                            <label>群记忆保留天数 <input type="number" id="qq-group-days" min="1" max="90" value="7"></label>
+                            <label><input type="checkbox" id="qq-group-confirm">我已核对当前群和公开/写入范围</label>
+                            <button type="button" id="qq-group-save">确认保存本群设置</button>
+                            <p class="form-help">群内仍需结构化 @。/gcontext 查看；/gnew 新话题；/gremember 内容；/gmemories；/gforget 编号后按回执确认。不会自动保存普通群聊。</p>
+                            <p id="qq-group-feedback" class="form-help" role="status">读取前不加载群内容；变更只应用于选中的群。</p>
+                        </fieldset>
+                        <fieldset class="settings-card" id="qq-memory-panel">
+                            <legend>逐条记忆权限</legend>
+                            <p class="form-help">已保存记忆与待确认候选分别浏览。权限绑定当前内容，修改内容后须重新授权；本条授权与对应逐群开关同时满足后才在群内生效。</p>
+                            <label>主人账号 <select id="qq-memory-owner" aria-label="记忆管理主人账号"></select></label>
+                            <label>列表 <select id="qq-memory-kind"><option value="saved">已保存记忆</option><option value="candidates">待确认候选</option></select></label>
+                            <label>搜索 <input id="qq-memory-query" maxlength="200" type="search"></label>
+                            <button type="button" id="qq-memory-refresh">读取记忆</button>
+                            <button type="button" id="qq-memory-prev">上一页</button>
+                            <button type="button" id="qq-memory-next">下一页</button>
+                            <div id="qq-memory-items"></div>
+                            <div id="qq-memory-editor" hidden>
+                                <pre id="qq-memory-detail" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+                                <label>记忆主体 QQ 号 <input id="qq-memory-subject" maxlength="20" inputmode="numeric"></label>
+                                <label>可说的场合 <select id="qq-memory-visibility"><option value="private">仅获准的私聊</option><option value="groups">指定已授权群及获准私聊</option><option value="public">所有已授权场合</option></select></label>
+                                <label>指定群号（逗号分隔）<input id="qq-memory-groups"></label>
+                                <label>除主人外谁可问（QQ号，逗号分隔；* 允许全部已验证用户）<input id="qq-memory-requesters"></label>
+                                <label>委托谁写入自己的群记录（QQ号，逗号分隔）<input id="qq-memory-writers"></label>
+                                <p class="form-help" id="qq-memory-audience"></p>
+                                <label><input type="checkbox" id="qq-memory-confirm">我已核对这条记忆及上述可说、可问、可写范围</label>
+                                <button type="button" id="qq-memory-save">确认保存这条权限</button>
+                                <button type="button" id="qq-memory-revoke">撤销额外授权，恢复主人私聊</button>
+                            </div>
+                            <p id="qq-memory-feedback" class="form-help" role="status" aria-live="polite">点击读取后浏览；不会自动公开或改写任何记忆。</p>
+                        </fieldset>
+                    <div class="settings-card qq-health-card">
+                        <div class="section-title">连接与服务健康</div>
+                        <p class="form-help">点击“检查连接”分别检查组件；暂停 QQ 时也可诊断。模型与搜索仅检查配置，不产生模型调用费用。</p>
+                        <div id="qq-health-status" class="qq-health-grid" role="status" aria-live="polite">尚未检查。</div>
+                        <p id="qq-health-action" class="form-help"></p>
+                    </div>
+                    </form>
+                    <div class="settings-card qq-service-card">
+                        <div class="section-title">后台守护与在线观察</div>
+                        <div class="form-row">
+                            <div><div class="form-label">自动恢复专用 NapCat</div><div class="form-help">只管理本项目的专用 QQ。新开关默认关闭；关闭后保留当前登录，登录失效仍需扫码。</div></div>
+                            <label class="switch"><input type="checkbox" id="qq-napcat-watch" disabled aria-label="自动恢复专用 NapCat"><span class="switch-track"></span></label>
+                        </div>
+                        <p id="qq-service-state" class="form-help" role="status">正在读取本机守护状态。</p>
+                        <p id="qq-observation-state" class="form-help">在线观察尚未开始。</p>
+                        <p id="qq-service-feedback" class="form-help" role="status" aria-live="polite"></p>
+                    </div>
+                    <div class="settings-card qq-settings-groups">
+                        <div class="qq-settings-heading"><div class="section-title">群与入群邀请</div><button type="button" class="workspace-secondary-action" id="qq-settings-groups-refresh">刷新列表</button></div>
+                        <p class="form-help">群回复开关立即保存。关闭回复不会退出 QQ 群。</p>
+                        <div id="qq-settings-groups">启用 QQ 后可管理群。</div>
+                        <div id="qq-settings-invites"></div>
+                    </div>
+                </section>
+                <section class="settings-pane" data-pane="agents" hidden>
+                    <h3>智能体设置</h3>
+                    <p>每位智能体使用独立提示词，共用当前选择的模型和 API。聊天时输入 @ 或点击 @ 按钮选择，一位智能体回复一条；重复 @ 同一位只回复一次。</p>
+                    <div id="chat-agent-list" class="chat-agent-list"></div>
+                    <form id="chat-agent-form" class="chat-agent-form">
+                        <h4 id="chat-agent-editor-title">新增智能体</h4>
+                        <label for="chat-agent-name">名称</label>
+                        <input id="chat-agent-name" maxlength="32" required placeholder="例如：写作助手（不含空格）" autocomplete="off">
+                        <label for="chat-agent-prompt">独立提示词</label>
+                        <textarea id="chat-agent-prompt" rows="8" maxlength="20000" required placeholder="例如：你是一位严谨的写作编辑。请指出文本的问题，并给出具体修改建议。"></textarea>
+                        <div><button type="submit" class="agent-action">保存智能体</button> <button type="button" id="chat-agent-new" class="agent-action">清空 / 新增</button></div>
+                        <p id="chat-agent-feedback" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+                <section class="settings-pane" data-pane="voice" hidden>
+                    <div id="voice-settings-form">
+                        <div class="form-section-title">Voice · 本地声音设计与克隆</div>
+                        <div class="voice-grid">
+                            <label class="voice-check"><input id="voice-enabled" type="checkbox">开启语音朗读</label>
+                            <label class="voice-check"><input id="voice-auto_read" type="checkbox">自动朗读回复</label>
+                            <label>语音服务<select id="voice-provider" class="form-control"><option value="qwen_local">Qwen3-TTS 1.7B · 本地</option><option value="elevenlabs">ElevenLabs · 云端</option></select></label>
+                            <label>语言<select id="voice-language" class="form-control"><option>Chinese</option><option>Auto</option><option>Japanese</option><option>English</option><option>Korean</option><option>French</option><option>German</option><option>Spanish</option><option>Portuguese</option><option>Russian</option><option>Italian</option></select></label>
+                            <p class="form-help">中文模式遇到中英混合会自动适配语言，纯英文段按 English 处理；表情和常见颜文字不参与朗读。</p>
+                        </div>
+                        <p id="voice-cloud-note" class="form-help" hidden>ElevenLabs 的密钥、Voice ID 和模型在 Other API 中配置。</p>
+                        <div id="voice-local-fields">
+                            <label>本地推理后端<select id="voice-engine" class="form-control"><option value="auto">自动 · 优先使用流式加速</option><option value="vllm_omni">vLLM-Omni · 流式加速</option><option value="transformers">原生 Python · 完整分段生成</option></select></label>
+                            <div class="voice-grid">
+                                <label class="voice-check"><input id="voice-stream_audio" type="checkbox">边生成音频边播放</label>
+                                <label class="voice-check" hidden><input id="voice-stream_chat" type="checkbox">旧版逐句自动朗读</label>
+                                <p class="form-help">自动朗读在完整回答与本轮心情确定后开始，使用回复下方喇叭停止；音频仍可流式播放。</p>
+                                <label>开始播放的缓冲时长 / 秒<input id="voice-stream_buffer_seconds" class="form-control" type="number" min="0.1" max="5" step="0.1"></label>
+                            </div>
+                            <p class="form-help">流式加速复用现有音色。增大缓冲可减少抖动；自动朗读可在文字回复完成前开始。首次加载需预热。</p>
+                            <label>生成方式<select id="voice-mode" class="form-control"><option value="design">声音设计 · 描述一个新声音</option><option value="clone">声音克隆 · 固定参考音色</option></select></label>
+                            <div id="voice-design-fields">
+                                <label>音色与表达描述<textarea id="voice-description" class="form-control" maxlength="1500"></textarea></label>
+                                <p class="form-help">先设计并试听，满意后保存为参考声音，再用克隆模式朗读对话，音色会更稳定。</p>
+                            </div>
+                            <div id="voice-clone-fields" hidden>
+                                <label>参考声音<select id="voice-voice_id" class="form-control"><option value="">选择参考声音</option></select></label>
+                                <label class="voice-check"><input type="checkbox" id="voice-x_vector_only">仅提取音色（减少参考语气影响，适合表达实验）</label>
+                                <p class="form-help">克隆模式跟随参考音频的音色与语气，不使用上方声音设计描述。</p>
+                                <label class="voice-check"><input type="checkbox" id="voice-mood_prosody">表达实验 · 跟随陪伴心情</label>
+                                <label>表达方式<select id="voice-mood_control" class="form-control"><option value="model">模型指令 · 重音、停顿、语调实验（流式加速）</option><option value="timing">仅语速 / 音量演示（旧原型）</option></select></label>
+                                <p class="form-help">仅提取音色配合模型指令的方案已获本次试听认可；难过和紧张使用加强指令。平静及各心情统一使用所选克隆方式，参考声音不变。效果仍可能因文本而异；仅语速 / 音量不会改变原来的重音和语调。同次朗读使用开始时的心情；关闭情绪连续后采用平静表达。</p>
+                            </div>
+                            <details>
+                                <summary>导入自己的参考音频</summary>
+                                <p class="form-help">3–30 秒清晰的单人录音，WAV / FLAC / MP3，最多 10 MB。</p>
+                                <label>音频文件<input id="voice-reference-file" type="file" accept="audio/wav,audio/flac,audio/mpeg,.wav,.flac,.mp3"></label>
+                                <label>参考音频实际说出的文字<textarea id="voice-reference-text" class="form-control" maxlength="2000" placeholder="逐字填写参考音频里的内容"></textarea></label>
+                                <button type="button" id="voice-upload" class="workspace-secondary-action">导入并使用</button>
+                            </details>
+                            <details>
+                                <summary>生成参数</summary>
+                                <div class="voice-grid">
+                                    <label>Temperature<input class="form-control" id="voice-temperature" type="number" min="0.1" max="2" step="0.05"></label>
+                                    <label>Top P<input class="form-control" id="voice-top_p" type="number" min="0.01" max="1" step="0.05"></label>
+                                    <label>Top K<input class="form-control" id="voice-top_k" type="number" min="1" max="200" step="1"></label>
+                                    <label>重复惩罚<input class="form-control" id="voice-repetition_penalty" type="number" min="1" max="2" step="0.01"></label>
+                                    <label>最大生成 token<input class="form-control" id="voice-max_new_tokens" type="number" min="128" max="4096" step="128"></label>
+                                    <label>随机种子（-1 为随机）<input class="form-control" id="voice-seed" type="number" min="-1" max="2147483647" step="1"></label>
+                                    <label>闲置释放时间 / 秒（0 为常驻）<input class="form-control" id="voice-idle_unload_seconds" type="number" min="0" max="3600" step="30"></label>
+                                </div>
+                                <p class="form-help">默认参数适合起步。生成达到 token 上限时可能截断；可以缩短分句或增大上限。首次加载和两个模型之间切换需要额外时间。</p>
+                            </details>
+                            <div class="voice-actions">
+                                <span id="voice-runtime-status" class="st-badge">状态待查询</span>
+                                <button type="button" id="voice-refresh" class="workspace-secondary-action">刷新状态</button>
+                                <button type="button" id="voice-load" class="workspace-secondary-action">加载当前模型</button>
+                                <button type="button" id="voice-unload" class="workspace-secondary-action">释放显存</button>
+                            </div>
+                        </div>
+                        <div class="voice-grid">
+                            <label>朗读分句最大字符数<input class="form-control" id="voice-chunk_chars" type="number" min="30" max="300" step="10"></label>
+                            <label>音量<input class="form-control" id="voice-volume" type="number" min="0" max="1" step="0.05"></label>
+                            <label>播放速度<input class="form-control" id="voice-playback_rate" type="number" min="0.5" max="2" step="0.05"></label>
+                        </div>
+                        <label>试听文字<textarea id="voice-test-text" class="form-control" maxlength="1000">博士，你回来啦。今天也辛苦了，要不要先休息一下，再和我聊聊发生了什么？</textarea></label>
+                        <label>试听心情<select id="voice-preview-mood" class="form-control"><option value="neutral">平静 · 对照</option><option value="happy">开心 · 轻快</option><option value="excited">兴奋 · 更轻快</option><option value="sad">低落 · 舒缓</option><option value="stressed">紧张 · 收敛</option><option value="auto">当前陪伴心情</option></select></label>
+                        <p class="form-help">试听心情仅在克隆模式开启表达实验后生效，不修改陪伴状态。带表达指令或韵律的试听不能保存为参考声音，避免把表达固化进音色。</p>
+                        <div class="voice-actions">
+                            <button type="button" id="voice-save" class="workspace-primary-action">保存设置</button>
+                            <button type="button" id="voice-preview" class="workspace-secondary-action">生成试听</button>
+                            <button type="button" id="voice-stop" class="workspace-secondary-action">停止播放</button>
+                        </div>
+                        <audio id="voice-preview-audio" controls hidden></audio>
+                        <label>保存 / 导入的声音名称<input class="form-control" id="voice-name" type="text" maxlength="100" value="Saya · 二次元柔和声线"></label>
+                        <button type="button" id="voice-save-reference" class="workspace-secondary-action" disabled>将试听保存为参考声音，并切换为克隆</button>
+                        <p id="voice-message" class="form-help" role="status" aria-live="polite"></p>
+                    </div>
+                </section>
+
+                <!-- System Prompt -->
+                <section class="settings-pane" data-pane="prompt" hidden>
+                    <div class="callout">
+                        <span class="icn icn-alert icn-sm" aria-hidden="true"></span>
+                        <span>Modifying this foundation can significantly change Saya's personality and behavior. Unlock only when you intend to revise it.</span>
+                    </div>
+                    <div class="prompt-status-row">
+                        <span id="prompt-state-badge" class="st-badge">Locked</span>
+                        <span id="prompt-dirty-hint" class="form-help" hidden>Unsaved changes</span>
+                    </div>
+                    <div id="prompt-load-error" class="st-inline-error" hidden></div>
+                    <textarea id="system-prompt-editor" class="workspace-code-editor settings-prompt-editor" disabled spellcheck="false"></textarea>
+                    <div class="ws-footer settings-pane-footer">
+                        <span class="ws-footer-meta">The system prompt applies to every reply Saya generates.</span>
+                        <button id="btn-unlock-prompt" onclick="unlockPrompt()" class="workspace-secondary-action"><span class="icn icn-unlock icn-sm" aria-hidden="true"></span>Unlock to Edit</button>
+                        <button id="btn-save-prompt" onclick="savePrompt()" class="workspace-primary-action" style="display:none;"><span class="icn icn-save icn-sm" aria-hidden="true"></span>Save &amp; Apply</button>
+                    </div>
+                </section>
+
+                <!-- Saya Style -->
+                <section class="settings-pane" data-pane="style" hidden>
+                    <div class="form-section">
+                        <div class="form-section-title">Base personality</div>
+                        <div class="form-row">
+                            <div><div class="form-label">Base style</div><p class="form-help">Overall voice for everyday replies.</p></div>
+                            <select id="saya-style-base" class="form-control">
+                                <option value="balanced">Balanced</option>
+                                <option value="soft">Soft and intimate</option>
+                                <option value="playful">Playful</option>
+                                <option value="professional">Professional</option>
+                                <option value="poetic">Poetic</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Language</div>
+                        <div class="form-row">
+                            <div><div class="form-label">Response language</div><p class="form-help">The language Saya normally uses for replies.</p></div>
+                            <select id="saya-style-language" class="form-control">
+                                <option value="auto">Auto · Follow Doctor</option>
+                                <option value="zh-cn">简体中文</option>
+                                <option value="zh-tw">繁體中文</option>
+                                <option value="en">English</option>
+                                <option value="ja">日本語</option>
+                                <option value="ko">한국어</option>
+                                <option value="es">Español</option>
+                                <option value="fr">Français</option>
+                                <option value="de">Deutsch</option>
+                                <option value="ru">Русский</option>
+                                <option value="pt">Português</option>
+                                <option value="ar">العربية</option>
+                                <option value="hi">हिन्दी</option>
+                                <option value="it">Italiano</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Relationship expression</div>
+                        <div class="form-row">
+                            <div><div class="form-label">Jealousy</div><p class="form-help">Attachment, possessiveness and jealousy toward Doctor.</p></div>
+                            <div class="seg" data-seg-for="saya-style-attachment">
+                                <button type="button" class="seg-btn" data-value="low">Low</button>
+                                <button type="button" class="seg-btn" data-value="medium">Medium</button>
+                                <button type="button" class="seg-btn" data-value="high">High</button>
+                                <button type="button" class="seg-btn" data-value="extreme">Extreme</button>
+                            </div>
+                        </div>
+                        <select id="saya-style-attachment" hidden>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="extreme">Extreme</option>
+                        </select>
+                        <div class="form-row">
+                            <div><div class="form-label">Sociality</div><p class="form-help">Attitude toward people other than Doctor.</p></div>
+                            <div class="seg" data-seg-for="saya-style-sociality">
+                                <button type="button" class="seg-btn" data-value="expectant">Expectant</button>
+                                <button type="button" class="seg-btn" data-value="normal">Normal</button>
+                                <button type="button" class="seg-btn" data-value="aloof">Aloof</button>
+                                <button type="button" class="seg-btn" data-value="averse">Averse</button>
+                            </div>
+                        </div>
+                        <select id="saya-style-sociality" hidden>
+                            <option value="expectant">Expectant</option>
+                            <option value="normal">Normal</option>
+                            <option value="aloof">Aloof</option>
+                            <option value="averse">Averse</option>
+                        </select>
+                        <div class="form-row">
+                            <div><div class="form-label">Memory visions</div><p class="form-help">Whether Saya may infer or imagine recollections beyond stored memory.</p></div>
+                            <div class="seg" data-seg-for="saya-style-memory-imagination">
+                                <button type="button" class="seg-btn" data-value="off">Off</button>
+                                <button type="button" class="seg-btn" data-value="normal">Normal</button>
+                                <button type="button" class="seg-btn" data-value="on">On</button>
+                            </div>
+                        </div>
+                        <select id="saya-style-memory-imagination" hidden>
+                            <option value="normal">Normal</option>
+                            <option value="on">On</option>
+                            <option value="off">Off</option>
+                        </select>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Output preferences</div>
+                        <div class="form-row">
+                            <div><div class="form-label">Category tags</div><p class="form-help">How much structural tagging appears in replies.</p></div>
+                            <div class="seg" data-seg-for="saya-style-tags">
+                                <button type="button" class="seg-btn" data-value="minimal">Minimal</button>
+                                <button type="button" class="seg-btn" data-value="normal">Normal</button>
+                                <button type="button" class="seg-btn" data-value="enhanced">Enhanced</button>
+                            </div>
+                        </div>
+                        <select id="saya-style-tags" hidden>
+                            <option value="normal">Normal</option>
+                            <option value="enhanced">Enhanced</option>
+                            <option value="minimal">Minimal</option>
+                        </select>
+                        <div class="form-row">
+                            <div><div class="form-label">Emoji in replies</div></div>
+                            <label class="switch"><input type="checkbox" data-switch-for="saya-style-emoji" data-on-value="on" data-off-value="off"><span class="switch-track"></span></label>
+                        </div>
+                        <select id="saya-style-emoji" hidden>
+                            <option value="off">Off</option>
+                            <option value="on">On</option>
+                        </select>
+                        <div class="form-row">
+                            <div><div class="form-label">Readable style</div><p class="form-help">Stored per reply — only replies generated while enabled show a read-aloud button.</p></div>
+                            <label class="switch"><input type="checkbox" data-switch-for="saya-style-readable" data-on-value="on" data-off-value="off"><span class="switch-track"></span></label>
+                        </div>
+                        <select id="saya-style-readable" hidden>
+                            <option value="off">Off</option>
+                            <option value="on">On</option>
+                        </select>
+                    </div>
+                    <div class="ws-footer settings-pane-footer">
+                        <button onclick="resetSayaStyleSettings()" class="workspace-secondary-action"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Reset</button>
+                        <button onclick="saveSayaStyleSettingsFromModal()" class="workspace-primary-action"><span class="icn icn-check icn-sm" aria-hidden="true"></span>Save</button>
+                    </div>
+                </section>
+
+                <!-- Companion: echo / mood / conflicts / dream diary -->
+                <section class="settings-pane" data-pane="companion" hidden>
+                    <div class="form-section">
+                        <div class="form-section-title">主动回响（她先想起你）</div>
+                        <div class="form-row"><div><div class="form-label">启用主动回响</div><p class="form-help">总开关。关闭时轮询完全静止（默认关闭）。</p></div>
+                            <select id="companion-echo-enabled" class="form-control"><option value="false">关闭</option><option value="true">开启</option></select></div>
+                        <div class="form-row"><div><div class="form-label">信息源：停滞项目</div><p class="form-help">项目 N 天未更新时轻轻问一句。</p></div>
+                            <select id="companion-echo-source-projects" class="form-control"><option value="false">不启用</option><option value="true">启用</option></select></div>
+                        <div class="form-row"><div><div class="form-label">信息源：纪念日</div><p class="form-help">记忆里带日期的生日/纪念日，当天提起。</p></div>
+                            <select id="companion-echo-source-dates" class="form-control"><option value="false">不启用</option><option value="true">启用</option></select></div>
+                        <div class="form-row"><div><div class="form-label">信息源：昨夜日记</div><p class="form-help">梦任务产出日记后，早上主动提一句。</p></div>
+                            <select id="companion-echo-source-dream" class="form-control"><option value="false">不启用</option><option value="true">启用</option></select></div>
+                        <div class="form-row"><div><div class="form-label">项目停滞天数</div></div>
+                            <input id="companion-echo-project-stale-days" class="form-control" type="number" min="2" max="60" value="3"></div>
+                        <div class="form-row"><div><div class="form-label">每日最多回响</div></div>
+                            <input id="companion-echo-daily-limit" class="form-control" type="number" min="1" max="10" value="1"></div>
+                        <div class="form-row"><div><div class="form-label">免打扰时段</div><p class="form-help">该时段内绝不主动开口。</p></div>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <input id="companion-echo-quiet-start" class="form-control" type="number" min="0" max="23" value="23" style="width:70px">
+                                <span>至</span>
+                                <input id="companion-echo-quiet-end" class="form-control" type="number" min="0" max="23" value="8" style="width:70px"> 时
+                            </div></div>
+                        <div class="form-row"><div class="form-label">信息源：最近聊天（可选择沉默）</div><select id="companion-echo-source-context" class="form-control"><option value="false">不启用</option><option value="true">启用</option></select></div>
+                        <div class="form-row"><label for="companion-echo-min-idle">聊天空闲至少（分钟）</label><input id="companion-echo-min-idle" class="form-control" type="number" min="1" max="1440" value="30"></div>
+                        <div class="form-row"><label for="companion-echo-min-gap">两次考虑开口至少间隔（分钟）</label><input id="companion-echo-min-gap" class="form-control" type="number" min="0" max="1440" value="30"></div>
+                        <div class="form-row"><label for="companion-echo-timezone">免打扰与日期使用的时区</label><input id="companion-echo-timezone" class="form-control" value="America/New_York" placeholder="IANA 时区，如 Asia/Shanghai"></div>
+                        <p class="form-help">遵循当前人物与心情，有话题才考虑说。切换会话、助手模式、页面隐藏和正在回复时不插话；投递后保存到当前会话。<a href="/static/qq-proactive.html">QQ主动互动独立设置</a></p>
+                        <p class="form-help" id="companion-echo-status">检测器状态加载中…</p>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">情绪连续体</div>
+                        <div class="form-row"><div><div class="form-label">启用情绪连续</div><p class="form-help">Saya 的情绪随对话起伏并缓慢回落，影响下一轮的语气与动作选择。情绪被锁定时不会变化。</p></div>
+                            <select id="companion-mood-enabled" class="form-control"><option value="true">开启</option><option value="false">关闭</option></select></div>
+                        <p class="form-help" id="companion-mood-status">当前情绪加载中…</p>
+                        <div class="voice-actions" style="display:flex;flex-wrap:wrap;gap:8px;">
+                            <button type="button" id="companion-mood-lock" class="workspace-secondary-action" onclick="toggleEmotionLock(this)" disabled>正在读取锁定状态…</button>
+                            <button type="button" id="companion-mood-reset" class="workspace-secondary-action" onclick="resetEmotionNeutral(this)">恢复平静并解锁</button>
+                        </div>
+                        <p class="form-help">解锁保留当前心情，之后随对话与时间变化。恢复平静将快乐、活力设为 50，压力设为 0。关闭情绪连续后，心情不再更新，也不影响回复语气。</p>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">记忆冲突协商</div>
+                        <div class="form-row"><div><div class="form-label">启用冲突协商</div><p class="form-help">新记忆与已确认记忆矛盾时，弹出裁决卡而不是默默覆盖。</p></div>
+                            <select id="companion-conflict-enabled" class="form-control"><option value="true">开启</option><option value="false">关闭</option></select></div>
+                        <div class="form-row"><div><div class="form-label">每日最多协商卡</div></div>
+                            <input id="companion-conflict-daily-limit" class="form-control" type="number" min="1" max="10" value="2"></div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">夜间整理 · Saya 的日记</div>
+                        <div class="form-row"><div><div class="form-label">启用梦任务</div><p class="form-help">深夜空闲时整理昨日对话：写一条证据锁定的日记 + 一条主题记忆。日记每句话都必须能在对话里找到原文，找不到就会被丢弃。</p></div>
+                            <select id="companion-dream-enabled" class="form-control"><option value="false">关闭</option><option value="true">开启</option></select></div>
+                        <div class="form-row"><div><div class="form-label">空闲阈值（小时）</div></div>
+                            <input id="companion-dream-idle-hours" class="form-control" type="number" min="1" max="12" value="2"></div>
+                        <div class="form-row"><div><div class="form-label">运行时段</div></div>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <input id="companion-dream-window-start" class="form-control" type="number" min="0" max="23" value="0" style="width:70px">
+                                <span>至</span>
+                                <input id="companion-dream-window-end" class="form-control" type="number" min="0" max="23" value="8" style="width:70px"> 时
+                            </div></div>
+                        <div class="ws-footer settings-pane-footer">
+                            <button class="workspace-secondary-action" onclick="runDreamNow()">立即整理昨日</button>
+                            <button class="workspace-primary-action" onclick="saveCompanionSettings()">保存</button>
+                        </div>
+                        <p class="form-help" id="companion-dream-status">状态加载中…</p>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Saya 的日记</div>
+                        <div id="companion-diary-list"><p class="form-help">加载中…</p></div>
+                        <div id="companion-diary-entry" style="margin-top:8px;"></div>
+                    </div>
+                </section>
+
+                <!-- LLM API -->
+                <section class="settings-pane" data-pane="llm" hidden>
+                    <div class="form-section local-api-profile" data-local-profile>
+                        <div class="form-section-title">本机配置 · 跨浏览器共用</div>
+                        <p class="form-help" data-profile-summary role="status">正在读取本机配置…</p>
+                        <p class="form-help">模型连接、路由、Brave、翻译和语音API保存在本机文件。下方输入框保留此浏览器草稿；本机优先时，修改草稿需点击保存到本机才生效。</p>
+                        <label class="qq-shared-follow"><input type="checkbox" data-profile-prefer checked>优先使用本机已保存配置（统一读取开启时，空缺项使用程序或服务端默认值）</label>
+                        <label class="qq-shared-follow"><input type="checkbox" data-profile-overwrite>允许覆盖同名字段（默认只补空缺；空白不会清空）</label>
+                        <div class="local-profile-actions">
+                            <button type="button" class="workspace-primary-action" data-profile-push>浏览器配置保存到本机</button>
+                            <button type="button" class="workspace-secondary-action" data-profile-pull>本机配置同步到此浏览器</button>
+                            <button type="button" class="workspace-secondary-action" data-profile-refresh>重新读取本机版本</button>
+                            <button type="button" class="workspace-secondary-action" data-profile-preference-save>仅保存优先选项</button>
+                            <button type="button" class="workspace-secondary-action" data-profile-restore>恢复上次浏览器缓存</button>
+                        </div>
+                        <details><summary>清空指定本机字段</summary><p class="form-help">需勾选字段后点击“浏览器配置保存到本机”，并再次确认。浏览器缓存保留。</p><div class="local-profile-clears" data-profile-clears></div></details>
+                        <p class="form-help" data-profile-message role="status" aria-live="polite">读取本机配置不会覆盖浏览器缓存；手动同步到浏览器前会备份原缓存。</p>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Provider connection</div>
+                        <p id="api-shared-credentials-status" class="form-help" role="status" aria-live="polite">以下是此浏览器草稿。保存到本机后各浏览器和QQ共用；环境变量仍优先。单纯编辑和发送聊天不会改写本机文件。</p>
+                        <label class="qq-shared-follow"><input type="checkbox" id="api-use-shared-credentials">兼容选项：关闭本机优先后，此浏览器仍单独使用服务端模型连接</label>
+                        <div class="form-row">
+                            <div><div class="form-label">Base URL</div></div>
+                            <input id="api-url-input" class="form-control" type="text" placeholder="https://api.openai.com/v1" title="API Base URL" value="https://newapi.xiaoqianran.xyz/v1">
+                        </div>
+                        <div class="form-row">
+                            <div><div class="form-label">API Key</div><p class="form-help">此浏览器草稿；本机已存密钥不会自动填入此输入框。</p></div>
+                            <div class="pw-wrap">
+                                <input id="api-key-input" class="form-control" type="password" placeholder="sk-..." title="API Key" autocomplete="off" value="">
+                                <button type="button" class="pw-toggle" title="Show"><span class="icn icn-eye icn-sm" aria-hidden="true"></span></button>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div><div class="form-label">Connection</div></div>
+                            <div class="llm-connection-inline">
+                                <span id="llm-connection-status" class="st-badge">Not tested</span>
+                                <button type="button" class="workspace-secondary-action" onclick="testLlmConnection()"><span class="icn icn-zap icn-sm" aria-hidden="true"></span>Test connection</button>
+                                <button type="button" class="workspace-secondary-action" onclick="fetchProviderModels(true)"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Load model list</button>
+                            </div>
+                        </div>
+                    </div>
+                    <datalist id="api-model-options"></datalist>
+                    <div class="form-section">
+                        <div class="form-section-title">Model routing</div>
+                        <div class="form-row">
+                            <div><div class="form-label">Chat Model</div><p class="form-help">Main conversation model.</p></div>
+                            <input id="api-model-input" class="form-control" type="text" list="api-model-options" placeholder="deepseek-v4-pro" title="API Chat Model" value="openai/gpt-oss-120b">
+                        </div>
+                        <div class="form-row">
+                            <div><div class="form-label">Vision Model</div><p class="form-help">Used automatically for chats with image attachments. Blank uses Chat Model.</p></div>
+                            <input id="api-multimodal-model-input" class="form-control" type="text" list="api-model-options" placeholder="Blank uses Chat Model" title="Used automatically for API chats with image attachments">
+                        </div>
+                        <div class="form-row">
+                            <div><div class="form-label">Autonomous Memory Model</div><p class="form-help">Lightweight memory suggestions. Blank uses Chat Model.</p></div>
+                            <input id="api-autonomous-memory-model-input" class="form-control" type="text" list="api-model-options" placeholder="Blank uses Chat Model" title="Used for autonomous memory suggestions">
+                        </div>
+                        <div class="form-row">
+                            <div><div class="form-label">Memory Strong Model</div><p class="form-help">Heavier memory maintenance and Deep API responses. Blank uses Chat Model.</p></div>
+                            <input id="api-memory-strong-model-input" class="form-control" type="text" list="api-model-options" placeholder="Blank uses Chat Model" title="Memory Strong Model">
+                        </div>
+                        <div class="form-row">
+                            <div><div class="form-label">Strong Logic Model</div><p class="form-help">Optional — used only by the Strong Logic switch in Assistant chats.</p></div>
+                            <input id="api-strong-logic-model-input" class="form-control" type="text" list="api-model-options" placeholder="Optional; Assistant role only" title="Strong Logic Model for Assistant role">
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">API usage (last 7 days)</div>
+                        <div id="api-usage-panel" class="api-usage-panel"><p class="form-help">Loading…</p></div>
+                        <button type="button" class="workspace-secondary-action" onclick="renderApiUsagePanel()"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Refresh usage</button>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Search provider</div>
+                        <p class="form-help" id="search-provider-status" role="status" aria-live="polite">正在读取当前搜索厂家…</p>
+                        <div class="form-row">
+                            <div><div class="form-label">Brave Search API Key</div><p class="form-help">Optional — enables web search.</p></div>
+                            <div class="pw-wrap">
+                                <input id="brave-search-key-input" class="form-control" type="password" placeholder="Optional; for web search" title="Brave Search API Key (web research)" autocomplete="off" value="">
+                                <button type="button" class="pw-toggle" title="Show"><span class="icn icn-eye icn-sm" aria-hidden="true"></span></button>
+                            </div>
+                        </div>
+                        <button type="button" class="workspace-secondary-action" data-search-enable="brave" aria-pressed="false">启用 Brave</button>
+                        <div class="form-row">
+                            <div><div class="form-label">DeepSeek Search API Key</div><p class="form-help">独立 Search / Fetch 接口；无需更换聊天模型。</p></div>
+                            <div class="pw-wrap">
+                                <input id="deepseek-search-key-input" class="form-control" type="password" placeholder="填写独立密钥，或使用下方模型密钥选项" title="DeepSeek Search API Key" autocomplete="off" value="">
+                                <button type="button" class="pw-toggle" title="Show"><span class="icn icn-eye icn-sm" aria-hidden="true"></span></button>
+                            </div>
+                        </div>
+                        <label class="qq-shared-follow"><input type="checkbox" id="deepseek-search-reuse-model">启用时复制本机DeepSeek官方模型密钥；之后切换聊天模型不会改变搜索密钥</label>
+                        <button type="button" class="workspace-secondary-action" data-search-enable="deepseek" aria-pressed="false">启用 DeepSeek</button>
+                        <p class="form-help" id="search-provider-feedback" role="status" aria-live="polite">同一时间只启用一家。按钮只保存所选搜索厂家和该搜索密钥；其他API草稿保留。覆盖不同的已存密钥需勾选上方“允许覆盖同名字段”。</p>
+                        <p class="form-help">DeepSeek Search / Fetch 按成功请求计费。搜索词及语言/时间条件合计最多128字；不支持Brave的分页和Goggles。安全搜索“严格”时会拒绝DeepSeek检索；“中等”不承诺提供等价过滤，地区条件会明确提示不支持。失败不会自动切换到另一家。</p>
+                    </div>
+                    <div class="danger-zone">
+                        <div class="danger-zone-title"><span class="icn icn-alert icn-sm" aria-hidden="true"></span>Danger zone</div>
+                        <p class="danger-zone-desc">Forget removes the saved URL, key and model routing from this browser. Backend defaults apply afterwards.</p>
+                        <button type="button" class="workspace-secondary-action" onclick="clearSavedApiSettings()" style="color:var(--color-danger); border-color:rgba(248,113,113,.4);"><span class="icn icn-trash icn-sm" aria-hidden="true"></span>Forget saved settings</button>
+                    </div>
+                    <div class="ws-footer settings-pane-footer">
+                        <span class="ws-footer-meta">仅保存此浏览器草稿；跨浏览器共用请点击上方“浏览器配置保存到本机”。</span>
+                        <button onclick="saveApiSettingsFromModal()" class="workspace-primary-action"><span class="icn icn-check icn-sm" aria-hidden="true"></span>保存浏览器草稿</button>
+                    </div>
+                </section>
+
+                <!-- Other API -->
+                <section class="settings-pane" data-pane="other" hidden>
+                    <div class="form-section local-api-profile" data-local-profile>
+                        <div class="form-section-title">本机配置 · 跨浏览器共用</div>
+                        <p class="form-help" data-profile-summary role="status">正在读取本机配置…</p>
+                        <p class="form-help">与LLM API中的同一份本机文件共用。Brave / DeepSeek搜索密钥和启用按钮在LLM API → Search provider。原浏览器缓存保持独立。</p>
+                        <label class="qq-shared-follow"><input type="checkbox" data-profile-prefer checked>优先使用本机已保存配置（统一读取开启时，空缺项使用程序或服务端默认值）</label>
+                        <label class="qq-shared-follow"><input type="checkbox" data-profile-overwrite>允许覆盖同名字段（默认只补空缺；空白不会清空）</label>
+                        <div class="local-profile-actions">
+                            <button type="button" class="workspace-primary-action" data-profile-push>浏览器配置保存到本机</button>
+                            <button type="button" class="workspace-secondary-action" data-profile-pull>本机配置同步到此浏览器</button>
+                            <button type="button" class="workspace-secondary-action" data-profile-refresh>重新读取本机版本</button>
+                            <button type="button" class="workspace-secondary-action" data-profile-preference-save>仅保存优先选项</button>
+                            <button type="button" class="workspace-secondary-action" data-profile-restore>恢复上次浏览器缓存</button>
+                        </div>
+                        <details><summary>清空指定本机字段</summary><p class="form-help">勾选后点击保存到本机并确认；浏览器缓存保留。</p><div class="local-profile-clears" data-profile-clears></div></details>
+                        <p class="form-help" data-profile-message role="status" aria-live="polite">读取本机配置不会覆盖浏览器缓存；手动同步到浏览器前会备份原缓存。</p>
+                    </div>
+                    <details class="provider-section" data-provider="translation" open>
+                        <summary>
+                            <span class="provider-summary-copy"><strong>Tencent Translation</strong><small>Translate replies through Tencent Cloud TMT.</small></span>
+                            <span class="provider-status st-badge" data-status="translation">Not configured</span>
+                            <span class="icn icn-chevron-down icn-sm" aria-hidden="true"></span>
+                        </summary>
+                        <div class="provider-body">
+                            <div class="form-row">
+                                <div><div class="form-label">Secret ID</div></div>
+                                <div class="pw-wrap">
+                                    <input id="translation-secret-id-input" class="form-control" type="password" placeholder="Falls back to SECRET_ID" autocomplete="off">
+                                    <button type="button" class="pw-toggle" title="Show"><span class="icn icn-eye icn-sm" aria-hidden="true"></span></button>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div><div class="form-label">Secret Key</div></div>
+                                <div class="pw-wrap">
+                                    <input id="translation-secret-key-input" class="form-control" type="password" placeholder="Falls back to SECRET_KEY" autocomplete="off">
+                                    <button type="button" class="pw-toggle" title="Show"><span class="icn icn-eye icn-sm" aria-hidden="true"></span></button>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div><div class="form-label">Region</div></div>
+                                <input id="translation-region-input" class="form-control" type="text" placeholder="ap-guangzhou" value="ap-guangzhou">
+                            </div>
+                            <div class="form-row">
+                                <div><div class="form-label">Endpoint</div></div>
+                                <input id="translation-endpoint-input" class="form-control" type="text" placeholder="tmt.tencentcloudapi.com" value="tmt.tencentcloudapi.com">
+                            </div>
+                        </div>
+                    </details>
+                    <details class="provider-section" data-provider="tts">
+                        <summary>
+                            <span class="provider-summary-copy"><strong>Text to Speech</strong><small>ElevenLabs-compatible voice synthesis.</small></span>
+                            <span class="provider-status st-badge" data-status="tts">Not configured</span>
+                            <span class="icn icn-chevron-down icn-sm" aria-hidden="true"></span>
+                        </summary>
+                        <div class="provider-body">
+                            <div class="form-row">
+                                <div><div class="form-label">Base URL</div></div>
+                                <input id="tts-api-url-input" class="form-control" type="text" placeholder="https://api.elevenlabs.io/v1" value="https://api.elevenlabs.io/v1">
+                            </div>
+                            <div class="form-row">
+                                <div><div class="form-label">API Key</div></div>
+                                <div class="pw-wrap">
+                                    <input id="tts-api-key-input" class="form-control" type="password" placeholder="Falls back to ELEVEN_API_KEY" autocomplete="off">
+                                    <button type="button" class="pw-toggle" title="Show"><span class="icn icn-eye icn-sm" aria-hidden="true"></span></button>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div><div class="form-label">Voice ID</div></div>
+                                <input id="tts-voice-id-input" class="form-control" type="text" placeholder="Falls back to ELEVEN_VOICE_ID">
+                            </div>
+                            <div class="form-row">
+                                <div><div class="form-label">Model ID</div></div>
+                                <input id="tts-model-id-input" class="form-control" type="text" placeholder="eleven_multilingual_v2" value="eleven_multilingual_v2">
+                            </div>
+                        </div>
+                    </details>
+                    <p class="form-help" style="margin-top:12px;">Saved locally in this browser. Empty credentials fall back to backend environment variables.</p>
+                    <div class="ws-footer settings-pane-footer">
+                        <button onclick="clearOtherApiSettings()" class="workspace-secondary-action"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Reset</button>
+                        <button onclick="saveOtherApiSettingsFromModal()" class="workspace-primary-action"><span class="icn icn-check icn-sm" aria-hidden="true"></span>Save</button>
+                    </div>
+                </section>
+
+                <!-- Token Limits -->
+                <section class="settings-pane" data-pane="limits" hidden>
+                    <div class="form-section">
+                        <div class="form-section-title">Output limits</div>
+                        <div class="form-row">
+                            <div><div class="form-label">Presets</div><p class="form-help">Apply a starting point, then fine-tune individual models.</p></div>
+                            <div class="seg" id="token-preset-seg">
+                                <button type="button" class="seg-btn" data-preset="conservative">Conservative</button>
+                                <button type="button" class="seg-btn" data-preset="balanced">Balanced</button>
+                                <button type="button" class="seg-btn" data-preset="long">Long</button>
+                            </div>
+                        </div>
+                        <div class="limits-table">
+                            <div class="limits-table-head"><span>Model</span><span>Token limit</span></div>
+                            <div class="limits-table-row"><span>API</span><input id="output-limit-api" type="number" min="256" max="65536" step="256" value="8192" oninput="updateOutputCostPreview()"></div>
+                            <div class="limits-table-row"><span>Qwen3 30B Q5</span><input id="output-limit-qwen3_30b_q5" type="number" min="256" max="8192" step="256" value="4096"></div>
+                            <div class="limits-table-row"><span>Mistral 22B Q6</span><input id="output-limit-mistral_22b_q6" type="number" min="256" max="8192" step="256" value="4096"></div>
+                            <div class="limits-table-row"><span>Mistral 22B Q5</span><input id="output-limit-mistral_22b_q5" type="number" min="256" max="8192" step="256" value="4096"></div>
+                            <div class="limits-table-row"><span>Saya R1 Q5</span><input id="output-limit-saya_r1_q5" type="number" min="256" max="8192" step="256" value="4096"></div>
+                        </div>
+                        <p class="form-help" id="output-cost-guidance">Maximum output tokens are stored separately for API mode and every local model.</p>
+                        <span id="output-cost-tier" class="st-badge">Balanced</span>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Input limits</div>
+                        <div class="form-row">
+                            <div><div class="form-label">History Turns</div><p class="form-help">Recent exchanges included in each prompt.</p></div>
+                            <select id="input-history-turns-select" class="form-control" title="Recent conversation turns included per message">
+                                <option value="2">2 turns (most compact)</option>
+                                <option value="4">4 turns</option>
+                                <option value="6">6 turns</option>
+                                <option value="8">8 turns</option>
+                                <option value="10" selected>10 turns (default)</option>
+                                <option value="15">15 turns</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div><div class="form-label">API History Budget</div><p class="form-help">Character budget for chat history sent to API models. Auto follows the model's context class (e.g. DeepSeek = 40k chars, unknown models 8k).</p></div>
+                            <select id="api-history-budget-select" class="form-control" title="Character budget for API-mode chat history">
+                                <option value="0" selected>Auto (by model)</option>
+                                <option value="8000">8,000 chars</option>
+                                <option value="16000">16,000 chars</option>
+                                <option value="32000">32,000 chars</option>
+                                <option value="48000">48,000 chars</option>
+                                <option value="64000">64,000 chars</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div><div class="form-label">Max Conversations</div><p class="form-help">Hard limit before oldest messages are dropped from the session file.</p></div>
+                            <select id="input-max-conversations-select" class="form-control" title="Maximum turns kept in a session file">
+                                <option value="20">20 turns</option>
+                                <option value="30">30 turns</option>
+                                <option value="50" selected>50 turns (default)</option>
+                                <option value="100">100 turns</option>
+                            </select>
+                        </div>
+                    </div>
+                    <details class="form-section">
+                        <summary class="form-section-title" style="cursor:pointer;">Advanced explanation</summary>
+                        <p class="form-help">History Turns controls how many recent exchanges enter the prompt. Max Conversations is the hard limit before oldest messages are dropped from the session file. Output limits are enforced per model: local models are capped by their context window, API mode by the configured maximum.</p>
+                    </details>
+                    <div class="ws-footer settings-pane-footer">
+                        <button class="workspace-secondary-action" onclick="resetTokenLimits()"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Reset</button>
+                        <button class="workspace-primary-action" onclick="saveTokenLimitsFromModal()"><span class="icn icn-check icn-sm" aria-hidden="true"></span>Save</button>
+                    </div>
+                </section>
+
+                <!-- Mode Setting -->
+                <section class="settings-pane" data-pane="mode" hidden>
+                    <div class="form-section">
+                        <div class="form-section-title">Search</div>
+                        <select id="default-search-mode-select" hidden>
+                            <option value="off">off</option>
+                            <option value="auto" selected>auto</option>
+                        </select>
+                        <div class="form-row">
+                            <div><div class="form-label">Search Depth</div><p class="form-help">Candidate pool and final citation count; candidates are re-ranked by source quality.</p></div>
+                            <div class="seg" data-seg-for="web-search-preset-select">
+                                <button type="button" class="seg-btn" data-value="quick">Quick</button>
+                                <button type="button" class="seg-btn" data-value="standard">Standard</button>
+                                <button type="button" class="seg-btn" data-value="deep">Deep</button>
+                            </div>
+                        </div>
+                        <select id="web-search-preset-select" hidden>
+                            <option value="quick">Quick (6 candidates / 2 citations)</option>
+                            <option value="standard" selected>Standard (10 / 3)</option>
+                            <option value="deep">Deep (16 / 5)</option>
+                        </select>
+                        <div class="form-row">
+                            <div><div class="form-label">Source Preference</div></div>
+                            <select id="web-source-strategy-select" class="form-control" title="Ranking priority for official, general and community sources">
+                                <option value="official_first" selected>Official / primary sources first</option>
+                                <option value="balanced">Balanced sources</option>
+                                <option value="community">Community experience first</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div><div class="form-label">Safe Search</div></div>
+                            <select id="safe-search-select" class="form-control" title="Brave search safety level">
+                                <option value="moderate" selected>Moderate</option>
+                                <option value="off">Off</option>
+                                <option value="strict">Strict</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Recall</div>
+                        <select id="default-recall-mode-select" hidden>
+                            <option value="off">off</option>
+                            <option value="auto" selected>auto</option>
+                        </select>
+                        <div class="form-row">
+                            <div><div class="form-label">Recall Depth</div><p class="form-help">How many memories a recall may use.</p></div>
+                            <div class="seg" data-seg-for="recall-preset-select">
+                                <button type="button" class="seg-btn" data-value="quick">Quick</button>
+                                <button type="button" class="seg-btn" data-value="standard">Standard</button>
+                                <button type="button" class="seg-btn" data-value="deep">Deep</button>
+                            </div>
+                        </div>
+                        <select id="recall-preset-select" hidden>
+                            <option value="quick">Quick (3 memories)</option>
+                            <option value="standard" selected>Standard (8)</option>
+                            <option value="deep">Deep (15)</option>
+                        </select>
+                        <div class="form-row">
+                            <div><div class="form-label">Graph Recall</div><p class="form-help">Expand recalled memories through typed project, session, entity and topic relationships.</p></div>
+                            <select id="graph-recall-mode-select" class="form-control" title="Expand recalled memories through typed project, session, entity and topic relationships">
+                                <option value="off">Off — no relationship expansion</option>
+                                <option value="auto" selected>Auto — limited high-confidence expansion</option>
+                                <option value="deep">Deep — wider relationship expansion</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Advanced</div>
+                        <div class="form-row">
+                            <div><div class="form-label">AI Memory Compression</div><p class="form-help">Never automatic: Saya shows a scoped token estimate and waits for your confirmation before every run. Compressed originals stay archived.</p></div>
+                            <label class="switch"><input type="checkbox" data-switch-for="ai-memory-compression-toggle"><span class="switch-track"></span></label>
+                        </div>
+                        <input id="ai-memory-compression-toggle" type="checkbox" hidden title="Allow only user-confirmed DeepSeek compression after a scoped token estimate">
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Assistant behavior</div>
+                        <div class="form-row">
+                            <div><div class="form-label">Temporary Chat</div><p class="form-help">Do not read or write personal memory for this browser session. This is a user privacy boundary, not an Agent decision.</p></div>
+                            <button type="button" id="temporary-chat-setting-toggle" class="temporary-chat-toggle" data-mode-toggle="temporary" aria-pressed="false" onclick="toggleTemporaryChat()">Temporary Chat · off</button>
+                        </div>
+                        <div class="form-row">
+                            <div><div class="form-label">Agent Tools</div><p class="form-help">Allow the server-configured Agent Loop to choose permitted memory, Daily, web and connector tools. The model may still choose no tool.</p></div>
+                            <button type="button" id="agent-mode-setting-toggle" class="temporary-chat-toggle" data-mode-toggle="agent" aria-pressed="false" onclick="toggleAgentMode()">Agent Tools · off</button>
+                        </div>
+                    </div>
+                    <div class="ws-footer settings-pane-footer">
+                        <button onclick="resetModeSettings()" class="workspace-secondary-action"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Reset</button>
+                        <button onclick="saveModeSettingsFromModal()" class="workspace-primary-action"><span class="icn icn-check icn-sm" aria-hidden="true"></span>Save</button>
+                    </div>
+                </section>
+
+                <!-- Backup & Restore -->
+                <section class="settings-pane" data-pane="backup" hidden>
+                    <div class="form-section" id="browser-archive-panel">
+                        <div class="form-section-title">本地统一设置 · 含3D展示</div>
+                        <button type="button" class="workspace-secondary-action" onclick="window.SayaWebWindow.release()">释放此页面占用，切换浏览器</button>
+                        <p class="form-help">已确认的设置保存在 knowledge_base/browser_settings.json。开启统一读取后，登记设置只从本机文件读取，修改会自动保存；缺失项使用程序默认值，重置不会回退到旧缓存。个人资料、回复风格、语音和QQ仍沿用各自已有的本机文件；API密钥继续使用LLM API / Other API的受管配置。</p>
+                        <div class="local-profile-actions">
+                            <button type="button" class="workspace-primary-action" id="browser-runtime-enable">开启本地统一读取并刷新</button>
+                            <button type="button" class="workspace-secondary-action" id="browser-runtime-flush">立即保存当前修改</button>
+                            <button type="button" class="workspace-secondary-action" id="browser-runtime-disable">关闭统一读取并刷新</button>
+                        </div>
+                        <p class="form-help">下方按钮只用于明确导入浏览器原缓存；通常无需重复导入。3D相机和展示框另取实时快照；切换屏幕仅适配显示，不自动覆盖已存布局。</p>
+                        <p class="form-help" id="browser-archive-status" role="status">正在读取存档状态…</p>
+                        <div class="form-row"><div><div class="form-label">来源备注（可选）</div></div><input id="browser-archive-label" type="text" aria-label="来源备注（可选）" class="form-control" maxlength="96" placeholder="例如：日常Chrome，已校对3D视角"></div>
+                        <label class="qq-shared-follow"><input type="checkbox" id="browser-archive-overwrite">明确允许覆盖同名不同值（旧版本仍保留历史；缺失项不删除）</label>
+                        <div class="local-profile-actions">
+                            <button type="button" class="workspace-secondary-action" id="browser-archive-preview">预览本浏览器全部设置</button>
+                            <button type="button" class="workspace-primary-action" id="browser-archive-save" disabled>确认保存到本机存档</button>
+                            <button type="button" class="workspace-secondary-action" id="browser-archive-refresh">重新读取存档版本</button>
+                        </div>
+                        <div id="browser-archive-diff" style="max-height:260px;overflow:auto;font-size:12px"></div>
+                        <p class="form-help" id="browser-archive-feedback" role="status" aria-live="polite">覆盖前会检查修订冲突；3D相机、展示框和模型参数另取实时快照。保存以预览快照为准，调整后请重新预览。</p>
+                    </div>
+                    <div class="page-intro">
+                        <div class="page-intro-copy">
+                            <h3 class="page-intro-title">Backup &amp; Restore</h3>
+                            <p class="page-intro-sub" id="backup-last-time">Backups exclude API keys, browser cookies and generated search indexes.</p>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Backup scope</div>
+                        <div class="backup-scope-list" id="backup-scope-grid">
+                            <label class="backup-scope-item"><input type="checkbox" value="memories" checked> Memories</label>
+                            <label class="backup-scope-item"><input type="checkbox" value="conversations" checked> Conversations</label>
+                            <label class="backup-scope-item"><input type="checkbox" value="checkins" checked> Check-ins &amp; goals</label>
+                            <label class="backup-scope-item"><input type="checkbox" value="projects" checked> Projects</label>
+                            <label class="backup-scope-item"><input type="checkbox" value="preferences" checked> Preferences</label>
+                        </div>
+                    </div>
+                    <div id="backup-restore-status" class="backup-restore-status" role="status" aria-live="polite"></div>
+                    <div id="backup-list" class="backup-list"></div>
+                    <div id="backup-preview" class="backup-preview" hidden></div>
+                    <div class="ws-footer settings-pane-footer">
+                        <button type="button" class="workspace-secondary-action" onclick="loadSayaBackups()"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Refresh list</button>
+                        <button type="button" class="workspace-primary-action" onclick="createSayaBackup()"><span class="icn icn-shield icn-sm" aria-hidden="true"></span>Create backup</button>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="user-profile-modal">
+    <div class="modal-content user-profile-modal-content">
+        <div class="modal-header">
+            <span>Profile</span>
+            <button onclick="closeUserProfileModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body user-profile-modal-body">
+            <div class="user-profile-editor-preview">
+                <div class="user-profile-avatar large">
+                    <img id="user-profile-preview-img" alt="">
+                    <span id="user-profile-preview-fallback">D</span>
+                </div>
+            </div>
+            <label class="user-profile-field">
+                <span>Username</span>
+                <input id="user-profile-name-input" type="text" maxlength="40" autocomplete="off" oninput="previewUserAvatarUrl(document.getElementById('user-profile-avatar-input')?.value || '')">
+            </label>
+            <input id="user-profile-avatar-input" type="hidden">
+            <input id="user-profile-avatar-file" type="file" accept="image/*" style="display:none" onchange="handleUserAvatarFile(this)">
+            <div class="user-profile-avatar-history-section">
+                <div class="user-profile-avatar-history-header">
+                    <div class="user-profile-avatar-history-heading">
+                        <span class="user-profile-avatar-history-eyebrow">PROFILE ARCHIVE</span>
+                        <strong>Recent avatars</strong>
+                        <small>Synced across browsers · latest three retained</small>
+                    </div>
+                    <span id="user-profile-avatar-history-count" class="user-profile-avatar-history-count">0 / 3</span>
+                </div>
+                <div id="user-profile-avatar-history" class="user-profile-avatar-history"></div>
+            </div>
+            <div id="user-profile-status" class="user-profile-status" role="status" aria-live="polite"></div>
+            <div class="user-profile-actions">
+                <button type="button" class="user-profile-secondary-btn" onclick="document.getElementById('user-profile-avatar-file').click()"><span class="icn icn-image icn-sm" aria-hidden="true"></span>Choose Image</button>
+                <button type="button" class="user-profile-secondary-btn" onclick="clearUserAvatarInput()"><span class="icn icn-close icn-sm" aria-hidden="true"></span>Clear Avatar</button>
+                <button type="button" class="user-profile-primary-btn" onclick="saveUserProfileFromModal()"><span class="icn icn-check icn-sm" aria-hidden="true"></span>Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- CONFIRMED AI MEMORY COMPRESSION -->
+<div class="modal-overlay" id="ai-memory-compression-modal">
+    <div class="modal-content advanced-modal-content ai-memory-compression-content">
+        <div class="modal-header">
+            <span>AI Memory Compression</span>
+            <button onclick="closeAiMemoryCompressionPlanner()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body" id="ai-memory-compression-body"></div>
+    </div>
+</div>
+
+<!-- DAILY CHECK-IN MODAL -->
+<div class="modal-overlay" id="checkin-modal">
+    <div class="modal-content checkin-modal-content advanced-modal-content dialog-workspace checkin-workspace-content">
+        <div class="modal-header">
+            <span>Daily</span>
+            <button onclick="closeCheckinModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body checkin-modal-body">
+            <div class="page-intro checkin-topline">
+                <div class="page-intro-copy">
+                    <h3 class="page-intro-title" id="checkin-current-time">--</h3>
+                    <p class="page-intro-sub">Blue = complete · Purple = partial / no report · Red = missed</p>
+                </div>
+                <div class="page-intro-actions">
+                    <span id="checkin-progress-badge" class="st-badge">--</span>
+                    <button type="button" class="workspace-secondary-action" onclick="talkWithSayaAboutCheckin()"><span class="icn icn-chat icn-sm" aria-hidden="true"></span>Talk with Saya</button>
+                </div>
+            </div>
+            <div class="checkin-layout">
+                <section class="checkin-calendar-panel">
+                    <div class="checkin-calendar-header">
+                        <button id="checkin-prev-month" onclick="changeCheckinMonth(-1)" title="Previous month" aria-label="Previous month"><span class="icn icn-chevron-left icn-sm" aria-hidden="true"></span></button>
+                        <span id="checkin-month-label">----</span>
+                        <button id="checkin-next-month" onclick="changeCheckinMonth(1)" title="Next month" aria-label="Next month"><span class="icn icn-chevron-right icn-sm" aria-hidden="true"></span></button>
+                    </div>
+                    <div class="checkin-weekdays">
+                        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                    </div>
+                    <div class="checkin-calendar-grid" id="checkin-calendar-grid"></div>
+                </section>
+                <section class="checkin-day-panel">
+                    <div class="checkin-day-head">
+                        <div class="checkin-selected-title" id="checkin-selected-title">Today</div>
+                        <button type="button" class="row-menu-btn" onclick="openCheckinExportMenu(this)" title="More actions" aria-label="More actions" aria-haspopup="menu"><span class="icn icn-more icn-sm" aria-hidden="true"></span></button>
+                    </div>
+                    <div id="checkin-task-list" class="checkin-task-list"></div>
+                    <button type="button" class="checkin-add-task-btn" onclick="openCheckinAddTaskDialog()"><span class="icn icn-plus icn-sm" aria-hidden="true"></span>Add task</button>
+                    <div class="checkin-rating-grid">
+                        <div class="checkin-rating-row">
+                            <span class="checkin-rating-label">Mood</span>
+                            <div class="seg" data-seg-for="checkin-mood" data-allow-empty="true">
+                                <button type="button" class="seg-btn" data-value="">—</button>
+                                <button type="button" class="seg-btn" data-value="1">1</button>
+                                <button type="button" class="seg-btn" data-value="2">2</button>
+                                <button type="button" class="seg-btn" data-value="3">3</button>
+                                <button type="button" class="seg-btn" data-value="4">4</button>
+                                <button type="button" class="seg-btn" data-value="5">5</button>
+                            </div>
+                            <select id="checkin-mood" hidden>
+                                <option value="">Not set</option>
+                                <option value="1">1 · Low</option>
+                                <option value="2">2</option>
+                                <option value="3">3 · Neutral</option>
+                                <option value="4">4</option>
+                                <option value="5">5 · Good</option>
+                            </select>
+                        </div>
+                        <div class="checkin-rating-row">
+                            <span class="checkin-rating-label">Energy</span>
+                            <div class="seg" data-seg-for="checkin-energy" data-allow-empty="true">
+                                <button type="button" class="seg-btn" data-value="">—</button>
+                                <button type="button" class="seg-btn" data-value="1">1</button>
+                                <button type="button" class="seg-btn" data-value="2">2</button>
+                                <button type="button" class="seg-btn" data-value="3">3</button>
+                                <button type="button" class="seg-btn" data-value="4">4</button>
+                                <button type="button" class="seg-btn" data-value="5">5</button>
+                            </div>
+                            <select id="checkin-energy" hidden>
+                                <option value="">Not set</option>
+                                <option value="1">1 · Drained</option>
+                                <option value="2">2</option>
+                                <option value="3">3 · Okay</option>
+                                <option value="4">4</option>
+                                <option value="5">5 · Strong</option>
+                            </select>
+                        </div>
+                        <div class="checkin-rating-row">
+                            <span class="checkin-rating-label">Difficulty</span>
+                            <div class="seg" data-seg-for="checkin-difficulty" data-allow-empty="true">
+                                <button type="button" class="seg-btn" data-value="">—</button>
+                                <button type="button" class="seg-btn" data-value="1">1</button>
+                                <button type="button" class="seg-btn" data-value="2">2</button>
+                                <button type="button" class="seg-btn" data-value="3">3</button>
+                                <button type="button" class="seg-btn" data-value="4">4</button>
+                                <button type="button" class="seg-btn" data-value="5">5</button>
+                            </div>
+                            <select id="checkin-difficulty" hidden>
+                                <option value="">Not set</option>
+                                <option value="1">1 · Easy</option>
+                                <option value="2">2</option>
+                                <option value="3">3 · Medium</option>
+                                <option value="4">4</option>
+                                <option value="5">5 · Hard</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="checkin-note" placeholder="Any note for this day?" rows="3"></textarea>
+                    <textarea id="checkin-talk-message" rows="2">Saya, I want to talk with you about today's check-in progress.</textarea>
+                    <div class="ws-footer checkin-day-footer">
+                        <span class="ws-footer-meta" id="checkin-day-meta"></span>
+                        <button type="button" class="workspace-primary-action" onclick="saveSelectedCheckinDay()"><span class="icn icn-save icn-sm" aria-hidden="true"></span>Save Day</button>
+                    </div>
+                </section>
+            </div>
+            <div class="checkin-summary-strip">
+                <div id="checkin-month-summary">Month: --</div>
+                <div id="checkin-year-summary">Year: --</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Unified Daily add-task dialog (Fixed / Today only / Preset) -->
+<div class="st-dialog-overlay" id="checkin-add-task-overlay" data-persistent="true" hidden>
+    <div class="st-dialog" role="dialog" aria-modal="true" aria-label="Add task">
+        <div class="st-dialog-title">Add task</div>
+        <div class="st-dialog-body">
+            <div class="seg seg-block" id="checkin-add-task-mode">
+                <button type="button" class="seg-btn active" data-mode="fixed">Fixed</button>
+                <button type="button" class="seg-btn" data-mode="today">Today only</button>
+                <button type="button" class="seg-btn" data-mode="preset">Preset</button>
+            </div>
+            <div data-mode-body="fixed">
+                <div class="checkin-dialog-field">
+                    <label class="form-label" for="new-checkin-task-input">Task</label>
+                    <input id="new-checkin-task-input" class="form-control" type="text" placeholder="Add a fixed daily task...">
+                </div>
+                <div class="checkin-dialog-field">
+                    <label class="form-label" for="new-checkin-task-frequency">Frequency</label>
+                    <select id="new-checkin-task-frequency" class="form-control" title="Frequency">
+                        <option value="daily">Daily</option>
+                        <option value="weekdays">Weekdays</option>
+                        <option value="weekends">Weekends</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                    </select>
+                </div>
+                <div class="checkin-dialog-field">
+                    <label class="form-label" for="new-checkin-task-goal">Related Life Quest</label>
+                    <select id="new-checkin-task-goal" class="form-control" title="Related Life Quest">
+                        <option value="">No related quest</option>
+                    </select>
+                </div>
+            </div>
+            <div data-mode-body="today" hidden>
+                <div class="checkin-dialog-field">
+                    <label class="form-label" for="new-checkin-daily-task-input">Task</label>
+                    <input id="new-checkin-daily-task-input" class="form-control" type="text" placeholder="Add a task only for this day...">
+                </div>
+                <div class="checkin-dialog-field">
+                    <label class="form-label" for="new-checkin-daily-task-goal">Related Life Quest</label>
+                    <select id="new-checkin-daily-task-goal" class="form-control" title="Related Life Quest">
+                        <option value="">No related quest</option>
+                    </select>
+                </div>
+            </div>
+            <div data-mode-body="preset" hidden>
+                <div class="checkin-dialog-field">
+                    <label class="form-label" for="new-checkin-task-preset">Preset</label>
+                    <select id="new-checkin-task-preset" class="form-control" title="Optional automatically verified task preset">
+                        <option value="">Choose a preset task...</option>
+                        <option value="anki">Anki · read study status</option>
+                    </select>
+                </div>
+                <p class="form-help">Not enabled by default. Anki completion is read-only and cannot be checked manually.</p>
+            </div>
+        </div>
+        <div class="st-dialog-footer">
+            <button type="button" class="workspace-secondary-action" onclick="closeCheckinAddTaskDialog()"><span class="icn icn-close icn-sm" aria-hidden="true"></span>Cancel</button>
+            <button type="button" class="workspace-primary-action" onclick="submitCheckinAddTaskDialog()"><span class="icn icn-plus icn-sm" aria-hidden="true"></span>Add task</button>
+        </div>
+    </div>
+</div>
+
+<!-- MEMORY MODAL -->
+<div class="modal-overlay" id="memory-modal">
+    <!-- g42-memory-network-3d-scale g43-three-r106-fix g44-memory-graph-surface-fix g45-memory-graph-display-controls g46-independent-display-settings g47-memory-graph-text-scale g48-persist-display-settings -->
+    <div class="modal-content memory-modal-content advanced-modal-content memory-workspace-content">
+        <div class="modal-header">
+            <button id="memory-modal-back" onclick="" class="about-you-back modal-back-btn" title="Back" hidden>Back</button>
+            <span id="modal-title">Memories</span>
+            <button onclick="closeModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body" id="modal-body">
+            <!-- Content injected via JS -->
+        </div>
+    </div>
+</div>
+
+<!-- CONVERSATION SUMMARY SELECTION MODAL -->
+<div class="modal-overlay" id="archive-selection-modal">
+    <div class="modal-content archive-selection-content advanced-modal-content archive-workspace-content">
+        <div class="modal-header">
+            <span>Summarize conversation to Episodic memory</span>
+            <button onclick="closeArchiveSelectionModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body archive-selection-body">
+            <div class="archive-selection-intro">
+                <div><strong>Select useful exchanges</strong><small>The result becomes an active Episodic summary. It is not moved into the retired Archive layer.</small></div>
+                <div class="archive-selection-tools">
+                    <button onclick="setAllArchiveExchanges(true)"><span class="icn icn-check icn-sm" aria-hidden="true"></span>Select all</button>
+                    <button onclick="setAllArchiveExchanges(false)"><span class="icn icn-close icn-sm" aria-hidden="true"></span>Clear</button>
+                </div>
+            </div>
+            <div id="archive-selection-list" class="archive-selection-list">
+                <div class="about-you-empty">Loading conversation...</div>
+            </div>
+            <div id="archive-selection-status" class="archive-selection-status"></div>
+            <div class="archive-selection-footer">
+                <span id="archive-selection-count">0 selected</span>
+                <div>
+                    <button onclick="closeArchiveSelectionModal()">Cancel</button>
+                    <button id="archive-selection-submit" class="primary workspace-cost-action" onclick="submitArchiveSelection()"><span class="icn icn-archive icn-sm" aria-hidden="true"></span>Summarize selected</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QUEST MODAL -->
+<div class="modal-overlay" id="quest-modal">
+    <div class="modal-content advanced-modal-content quest-modal-content">
+        <div class="modal-header">
+            <button onclick="backToAboutYouFromQuest()" class="about-you-back modal-back-btn" title="Back"><span class="icn icn-arrow-left icn-sm" aria-hidden="true"></span>Back</button>
+            <span id="quest-modal-title">Life quests</span>
+            <button onclick="closeQuestModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body quest-modal-body" id="quest-modal-body">
+            <div class="page-intro">
+                <div class="page-intro-copy"><h3 class="page-intro-title">Life Quests</h3><p>Goals, outcomes and reflections sync into one protected managed memory.</p></div>
+                <span class="workspace-status-pill">Managed</span>
+            </div>
+            <div class="quest-tabs" role="tablist" aria-label="Life Quest status">
+                <button class="quest-tab active" id="tab-active" role="tab" aria-selected="true" onclick="switchQuestTab('active')"><span class="icn icn-check-circle icn-sm" aria-hidden="true"></span>Current Goals</button>
+                <button class="quest-tab" id="tab-completed" role="tab" aria-selected="false" onclick="switchQuestTab('completed')"><span class="icn icn-star icn-sm" aria-hidden="true"></span>Achievements</button>
+                <button class="quest-tab" id="tab-failed" role="tab" aria-selected="false" onclick="switchQuestTab('failed')"><span class="icn icn-alert icn-sm" aria-hidden="true"></span>Failures</button>
+            </div>
+
+            <div id="quest-input-area" style="display:flex; gap:8px; margin-bottom:15px;">
+                <input type="text" id="new-quest-input" placeholder="Enter a new goal..." style="flex:1; padding:8px;">
+                <button onclick="addQuest()" class="primary"><span class="icn icn-plus icn-sm" aria-hidden="true"></span>Add</button>
+            </div>
+
+            <div id="quest-list" style="max-height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+                <!-- Quests injected here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOOLS MODAL -->
+<div class="modal-overlay" id="tools-modal">
+    <div class="modal-content tools-modal-content advanced-modal-content navigation-workspace-content">
+        <div class="modal-header">
+            <span>Tools</span>
+            <button onclick="closeToolsModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body tools-modal-body">
+            <div class="page-intro">
+                <div class="page-intro-copy"><h3 class="page-intro-title">Tools workspace</h3><p>Open the systems that turn daily activity into useful context.</p></div>
+            </div>
+            <div class="nav-list">
+                <button class="nav-list-row" onclick="openAboutYouModal()">
+                    <span class="nav-row-ic"><span class="icn icn-user" aria-hidden="true"></span></span>
+                    <span class="nav-row-copy"><span class="nav-row-title">About you</span><span class="nav-row-sub">Memories / profile</span></span>
+                    <span class="icn icn-chevron-right icn-sm nav-row-chevron" aria-hidden="true"></span>
+                </button>
+                <button class="nav-list-row" onclick="openDailyBriefModal()">
+                    <span class="nav-row-ic"><span class="icn icn-sun" aria-hidden="true"></span></span>
+                    <span class="nav-row-copy"><span class="nav-row-title">Daily Brief</span><span class="nav-row-sub">Daily / quests / memories / videos</span></span>
+                    <span class="icn icn-chevron-right icn-sm nav-row-chevron" aria-hidden="true"></span>
+                </button>
+                <button class="nav-list-row" onclick="openBridgeModal()">
+                    <span class="nav-row-ic"><span class="bicn bicn-minecraft" style="width:18px;height:18px;" aria-hidden="true"></span></span>
+                    <span class="nav-row-copy"><span class="nav-row-title">Game Bridge</span><span class="nav-row-sub">Minecraft bot status and commands</span></span>
+                    <span class="icn icn-chevron-right icn-sm nav-row-chevron" aria-hidden="true"></span>
+                </button>
+                <button class="nav-list-row" onclick="openSettingsWorkspace('qq')">
+                    <span class="nav-row-ic"><span class="icn icn-chat" aria-hidden="true"></span></span>
+                    <span class="nav-row-copy"><span class="nav-row-title">QQ 接入</span><span class="nav-row-sub">自动回复 / 会话隔离 / 连接诊断</span></span>
+                    <span class="icn icn-chevron-right icn-sm nav-row-chevron" aria-hidden="true"></span>
+                </button>
+                <button class="nav-list-row" onclick="openJournalModal()">
+                    <span class="nav-row-ic"><span class="icn icn-book" aria-hidden="true"></span></span>
+                    <span class="nav-row-copy"><span class="nav-row-title">Diary</span><span class="nav-row-sub">Saya's diary / write about the day</span></span>
+                    <span class="icn icn-chevron-right icn-sm nav-row-chevron" aria-hidden="true"></span>
+                </button>
+                <button class="nav-list-row" onclick="openWeatherModal()">
+                    <span class="nav-row-ic"><span class="icn icn-cloud" aria-hidden="true"></span></span>
+                    <span class="nav-row-copy"><span class="nav-row-title">Weather</span><span class="nav-row-sub">Current conditions and 3-day forecast</span></span>
+                    <span class="icn icn-chevron-right icn-sm nav-row-chevron" aria-hidden="true"></span>
+                </button>
+                <button class="nav-list-row" onclick="openVideoRecommendationsModal()">
+                    <span class="nav-row-ic"><span class="bicn bicn-youtube" style="width:18px;height:18px;" aria-hidden="true"></span></span>
+                    <span class="nav-row-copy"><span class="nav-row-title">Video Recommendations</span><span class="nav-row-sub">YouTube captions and updates</span></span>
+                    <span class="icn icn-chevron-right icn-sm nav-row-chevron" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ROOMS MODAL -->
+<div class="modal-overlay" id="rooms-modal">
+    <div class="modal-content rooms-modal-content advanced-modal-content navigation-workspace-content">
+        <div class="modal-header">
+            <span>Rooms</span>
+            <button onclick="closeRoomsModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body rooms-modal-body">
+            <div class="page-intro">
+                <div class="page-intro-copy"><h3 class="page-intro-title">Rooms</h3><p>Keep different conversations in their own quiet space.</p></div>
+            </div>
+            <div class="rooms-toolbar">
+                <span class="rooms-current-copy">Current room: <strong id="rooms-current-label">General</strong></span>
+                <button class="workspace-primary-action" type="button" onclick="createRoom()"><span class="icn icn-plus icn-sm" aria-hidden="true"></span>New room</button>
+            </div>
+            <div id="rooms-list" class="rooms-list" aria-live="polite"></div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- GAME BRIDGE MODAL -->
+<div class="modal-overlay" id="bridge-modal">
+    <div class="modal-content tools-modal-content advanced-modal-content navigation-workspace-content bridge-modal-content">
+        <div class="modal-header">
+            <button onclick="backToToolsFromBridge()" class="about-you-back modal-back-btn" title="Back"><span class="icn icn-arrow-left icn-sm" aria-hidden="true"></span>Back</button>
+            <span>Game Bridge</span>
+            <button onclick="closeBridgeModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body tools-modal-body">
+            <div class="page-intro">
+                <div class="page-intro-copy"><h3 class="page-intro-title">Game bridge</h3><p>External game bots push status here; Saya sees it in chat and can answer with [MC:] commands the bot polls.</p></div>
+            </div>
+            <div class="bridge-bot-card" id="bridge-bot-card">
+                <div class="bridge-head">
+                    <span class="bridge-dot" id="bridge-bot-dot"></span>
+                    <span class="bridge-name">Minecraft bot</span>
+                    <span class="bridge-badge" id="bridge-bot-badge">idle</span>
+                    <span id="bridge-bot-error" class="bridge-bot-error"></span>
+                </div>
+                <div class="bridge-bot-grid">
+                    <label>Host<input type="text" id="mc-host" placeholder="127.0.0.1" oninput="bridgeBotMarkDirty()"></label>
+                    <label>Port<input type="text" id="mc-port" placeholder="25565" oninput="bridgeBotMarkDirty()"></label>
+                    <label>Name<input type="text" id="mc-username" placeholder="Saya" oninput="bridgeBotMarkDirty()"></label>
+                    <label>Version<input type="text" id="mc-version" placeholder="1.21.5" oninput="bridgeBotMarkDirty()"></label>
+                    <label class="bridge-bot-wide">Account (empty = offline mode)<input type="text" id="mc-account" placeholder="offline server: leave empty" oninput="bridgeBotMarkDirty()"></label>
+                </div>
+                <div class="bridge-bot-actions">
+                    <button class="games-action-btn" onclick="bridgeBotStart()"><span class="icn icn-play icn-sm" aria-hidden="true"></span>Start</button>
+                    <button class="games-action-btn bridge-bot-stop" onclick="bridgeBotStop()"><span class="icn icn-stop icn-sm" aria-hidden="true"></span>Stop</button>
+                    <button class="games-action-btn" onclick="bridgeOpenConsole()" title="Open the PySide6 desktop companion console"><span class="icn icn-monitor icn-sm" aria-hidden="true"></span>Desktop Console</button>
+                </div>
+                <div class="bridge-bot-activity" id="bridge-bot-activity">
+                    <div class="bridge-bot-activity-title">No active task</div>
+                    <div class="bridge-bot-progress"><span style="width:0%"></span></div>
+                </div>
+                <div class="bridge-bot-log" id="bridge-bot-log"></div>
+            </div>
+            <div id="bridge-sources" class="bridge-sources"></div>
+            <div class="bridge-help">
+                <div class="bridge-help-title">Using the bot</div>
+                <div class="bridge-help-note">Start a Minecraft Java server, fill host/port, press Start. Commands: follow / unfollow / come / goto x y z / collect dirt 3 / mine nearby / eat / drop one / swim / attack nearest / status / stop. Follow stays enabled across other tasks until unfollow or stop.</div>
+                <div class="bridge-help-title" style="margin-top:8px">Or connect any external bot</div>
+                <div class="bridge-help-code">POST /api/bridge/minecraft/status  {"text": "bot at spawn, health 20"}</div>
+                <div class="bridge-help-code">GET  /api/bridge/minecraft/commands?take=5</div>
+                <div class="bridge-help-note">Any source id works (a-z 0-9 _ -). A source appears once it pushes its first status.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JOURNAL MODAL -->
+<div class="modal-overlay" id="journal-modal">
+    <div class="modal-content tools-modal-content advanced-modal-content navigation-workspace-content">
+        <div class="modal-header">
+            <button onclick="backToToolsFromJournal()" class="about-you-back modal-back-btn" title="Back"><span class="icn icn-arrow-left icn-sm" aria-hidden="true"></span>Back</button>
+            <span>Diary</span>
+            <button onclick="closeJournalModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body tools-modal-body">
+            <div class="page-intro">
+                <div class="page-intro-copy"><h3 class="page-intro-title">Saya's diary</h3><p>Entries Saya writes from your day together. Recent entries quietly join her chat context.</p></div>
+                <span class="workspace-status-pill">Personal</span>
+            </div>
+            <div class="journal-controls">
+                <button class="games-action-btn primary" id="journal-write-btn" onclick="journalWriteToday()"><span class="icn icn-edit icn-sm" aria-hidden="true"></span>Ask Saya to write today</button>
+            </div>
+            <div class="journal-manual">
+                <textarea id="journal-new-entry" rows="2" placeholder="Add your own note about today..."></textarea>
+                <button class="games-action-btn" onclick="journalAddManual()"><span class="icn icn-plus icn-sm" aria-hidden="true"></span>Add note</button>
+            </div>
+            <div id="journal-entries" class="journal-entries"></div>
+        </div>
+    </div>
+</div>
+
+<!-- WEATHER MODAL -->
+<div class="modal-overlay" id="weather-modal">
+    <div class="modal-content dialog-small advanced-modal-content weather-modal-content">
+        <div class="modal-header">
+            <button onclick="backToToolsFromWeather()" class="about-you-back modal-back-btn" title="Back"><span class="icn icn-arrow-left icn-sm" aria-hidden="true"></span>Back</button>
+            <span>Weather</span>
+            <button onclick="closeWeatherModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body weather-modal-body">
+            <p class="form-help" style="margin:0 0 10px;">Current conditions and the next three days, from Open-Meteo.</p>
+            <div class="weather-search">
+                <input type="text" id="weather-location-input" placeholder="City name (e.g. Shanghai)">
+                <button class="games-action-btn primary" onclick="fetchWeather()"><span class="icn icn-search icn-sm" aria-hidden="true"></span>Check</button>
+            </div>
+            <div id="weather-result" class="weather-result"></div>
+        </div>
+    </div>
+</div>
+
+<!-- GAMES MODAL -->
+<div class="modal-overlay" id="roles-modal">
+    <div class="modal-content tools-modal-content advanced-modal-content navigation-workspace-content">
+        <div class="modal-header">
+            <span>Roles</span>
+            <button onclick="closeRolesModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body tools-modal-body">
+            <div class="page-intro">
+                <div class="page-intro-copy"><h3 class="page-intro-title">Roles workspace</h3><p>Choose an isolated role with its own context and memory boundaries.</p></div>
+            </div>
+            <div class="nav-list">
+                <button class="nav-list-row" onclick="openAssistantRoleModal()">
+                    <span class="nav-row-ic"><span class="bicn bicn-obsidian" style="width:18px;height:18px;" aria-hidden="true"></span></span>
+                    <span class="nav-row-copy"><span class="nav-row-title">Assistant</span><span class="nav-row-sub">Obsidian notes / dedicated memory / dedicated chats</span></span>
+                    <span class="icn icn-chevron-right icn-sm nav-row-chevron" aria-hidden="true"></span>
+                </button>
+                <button class="nav-list-row" onclick="startListenerSession()">
+                    <span class="nav-row-ic"><span class="icn icn-mic" aria-hidden="true"></span></span>
+                    <span class="nav-row-copy"><span class="nav-row-title">Memory Listener</span><span class="nav-row-sub">Capture one memory per conversation, then lock it into a new thread</span></span>
+                    <span class="icn icn-chevron-right icn-sm nav-row-chevron" aria-hidden="true"></span>
+                </button>
+                <button class="nav-list-row" onclick="openLearnerRoleModal()">
+                    <span class="nav-row-ic"><span class="icn icn-book-open" aria-hidden="true"></span></span>
+                    <span class="nav-row-copy"><span class="nav-row-title">Learner</span><span class="nav-row-sub">Scheduled research / selected creator videos / managed learning memory</span></span>
+                    <span class="icn icn-chevron-right icn-sm nav-row-chevron" aria-hidden="true"></span>
+                </button>
+                <button class="nav-list-row" onclick="openAnkiRoleModal()">
+                    <span class="nav-row-ic"><span class="bicn bicn-anki" style="width:18px;height:18px;" aria-hidden="true"></span></span>
+                    <span class="nav-row-copy"><span class="nav-row-title">Anki</span><span class="nav-row-sub">Deck overview / daily reviews / streaks and 30-day activity</span></span>
+                    <span class="icn icn-chevron-right icn-sm nav-row-chevron" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LEARNER ROLE MODAL -->
+<div class="modal-overlay" id="learner-role-modal">
+    <div class="modal-content learner-role-modal-content advanced-modal-content">
+        <div class="modal-header">
+            <button onclick="backToRolesFromLearner()" class="about-you-back modal-back-btn" title="Back"><span class="icn icn-arrow-left icn-sm" aria-hidden="true"></span>Back</button>
+            <span>Learner</span>
+            <button onclick="closeLearnerRoleModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body learner-role-body">
+            <section class="page-intro learner-role-hero">
+                <div class="page-intro-copy"><h3 class="page-intro-title">Learning framework</h3><p>Schedule authoritative research or read captions from specific and newly published videos by creators already selected in Video Recommendations.</p></div>
+                <div class="learner-role-metrics"><span><strong id="learner-task-count">0</strong>tasks</span><span><strong id="learner-complete-count">0</strong>completed</span></div>
+            </section>
+            <div class="learner-mobile-tabs" role="tablist" aria-label="Learner sections">
+                <button type="button" class="ws-tab active" data-learner-tab="editor" role="tab" aria-selected="true">Editor</button>
+                <button type="button" class="ws-tab" data-learner-tab="lists" role="tab" aria-selected="false">Tasks &amp; activity</button>
+            </div>
+            <div class="learner-layout">
+                <div class="learner-col learner-col-left" data-learner-col="lists">
+                    <div id="learner-orphan-notice" class="learner-caution-box learner-orphan-notice" hidden></div>
+                    <section class="learner-panel"><div class="learner-section-head"><div><strong>Tasks</strong><small>Due tasks begin when this application opens.</small></div><button onclick="startLearnerDueTasks(true)"><span class="icn icn-play icn-sm" aria-hidden="true"></span>Run due</button></div><div id="learner-task-list" class="learner-list"></div></section>
+                    <section class="learner-panel"><div class="learner-section-head"><div><strong>Recent activity</strong><small>Open a completed run to inspect its report, sources and memory changes.</small></div></div><div id="learner-run-list" class="learner-list"></div></section>
+                </div>
+                <div class="learner-col learner-col-right" data-learner-col="editor">
+                    <section class="learner-panel learner-task-editor">
+                <div class="learner-section-head"><div><strong id="learner-editor-title">Create task</strong><small>Topics only. Arbitrary URLs are rejected and unreadable or low-authority pages are excluded.</small></div></div>
+                <div class="learner-form-grid learner-core-fields">
+                    <label class="learner-wide-field"><span>Task name</span><input id="learner-task-title" type="text" maxlength="120" placeholder="Track new multimodal-model research"></label>
+                    <div class="learner-choice-group learner-wide-field"><span>Source</span><div class="learner-segmented" id="learner-source-choice"><button type="button" data-value="web" class="active" onclick="selectLearnerSource('web')">Authoritative web</button><button type="button" data-value="video" onclick="selectLearnerSource('video')">Selected creators</button></div><select id="learner-source-type" onchange="renderLearnerSourceFields()" hidden><option value="web">Authoritative web</option><option value="video">Creator videos and captions</option></select></div>
+                    <label id="learner-topic-field" class="learner-wide-field"><span>Learning topic</span><textarea id="learner-task-topic" rows="3" maxlength="500" placeholder="Describe the topic; do not paste a URL"></textarea></label>
+                    <div id="learner-creator-field" class="learner-wide-field" hidden><span>Selected creators</span><div id="learner-creator-options" class="learner-creator-options"></div></div>
+                    <div id="learner-video-field" class="learner-wide-field" hidden>
+                        <div class="learner-video-head"><span>Video selection</span><button type="button" onclick="refreshLearnerVideoOptions()"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Refresh recommendations</button></div>
+                        <div class="learner-choice-group"><small id="learner-video-selection-help"></small><div class="learner-segmented" id="learner-video-selection-choice"><button type="button" data-value="selected" onclick="selectLearnerVideoSelection('selected')">Selected videos</button><button type="button" data-value="new" onclick="selectLearnerVideoSelection('new')">Every new video</button><button type="button" data-value="latest" onclick="selectLearnerVideoSelection('latest')">Latest per creator</button><button type="button" data-value="most_viewed" onclick="selectLearnerVideoSelection('most_viewed')">Most viewed per creator</button></div><select id="learner-video-selection-mode" onchange="renderLearnerVideoFields()" hidden><option value="selected">Selected videos</option><option value="new">Every new video</option><option value="latest">Latest per creator</option><option value="most_viewed">Most viewed per creator</option></select></div>
+                        <div id="learner-video-options" class="learner-video-options"></div>
+                    </div>
+                    <details id="learner-web-settings" class="learner-advanced-settings learner-wide-field">
+                        <summary><span>Research settings</span><small>Optional limits and source requirements</small></summary>
+                        <div class="learner-advanced-grid">
+                            <div class="form-section-title learner-advanced-group-title">Source limits</div>
+                            <label><span>Search result limit</span><input id="learner-web-max-pages" type="number" min="3" max="30" value="15"></label>
+                            <label><span>References to use</span><input id="learner-web-reference-count" type="number" min="1" max="10" value="6"></label>
+                            <div class="form-section-title learner-advanced-group-title">Evidence requirements</div>
+                            <label><span>Minimum reliable references</span><input id="learner-web-min-references" type="number" min="1" max="6" value="1"></label>
+                            <label><span>Source policy</span><select id="learner-web-source-policy"><option value="balanced">Reliable, official preferred</option><option value="official_only">Official sources only</option><option value="flexible">Flexible trusted sources</option></select></label>
+                            <p class="learner-policy-note">If the selected tier finds too little usable evidence, Learner automatically steps down to a trusted wider tier. A downgraded result is marked yellow with an explanation.</p>
+                        </div>
+                    </details>
+                    <div class="learner-choice-group learner-wide-field"><span>Frequency</span><div class="learner-segmented" id="learner-schedule-choice"><button type="button" data-value="once" class="active" onclick="selectLearnerSchedule('once')">One time</button><button type="button" data-value="daily" onclick="selectLearnerSchedule('daily')">Daily</button><button type="button" data-value="weekly" onclick="selectLearnerSchedule('weekly')">Weekly</button></div><select id="learner-schedule-type" onchange="renderLearnerScheduleFields()" hidden><option value="once">One time</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select></div>
+                    <div id="learner-run-when-field" class="learner-choice-group learner-wide-field"><span>Start</span><div class="learner-segmented learner-run-when" id="learner-run-when-choice"><button type="button" data-value="now" class="active" onclick="selectLearnerRunWhen('now')">Now</button><button type="button" data-value="next_launch" onclick="selectLearnerRunWhen('next_launch')">Next launch</button><button type="button" data-value="scheduled" onclick="selectLearnerRunWhen('scheduled')">Specific time</button></div><select id="learner-run-when" onchange="renderLearnerScheduleFields()" hidden><option value="now">Now</option><option value="next_launch">Next launch</option><option value="scheduled">Specific time</option></select></div>
+                    <label id="learner-run-at-field" hidden><span>Run at</span><input id="learner-run-at" type="datetime-local"></label>
+                    <label id="learner-time-field" hidden><span>Time</span><input id="learner-time" type="time" value="09:00"></label>
+                    <div id="learner-weekday-field" class="learner-wide-field learner-weekdays" hidden>
+                        <span>Weekdays</span>
+                        <label><input type="checkbox" value="0">Mon</label><label><input type="checkbox" value="1">Tue</label><label><input type="checkbox" value="2">Wed</label><label><input type="checkbox" value="3">Thu</label><label><input type="checkbox" value="4">Fri</label><label><input type="checkbox" value="5">Sat</label><label><input type="checkbox" value="6">Sun</label>
+                    </div>
+                </div>
+                <div class="learner-memory-options">
+                    <label><input id="learner-read-memory" type="checkbox">Read relevant memory before learning</label>
+                    <label><input id="learner-manage-memory" type="checkbox">Summarize into memory and manage duplicates/links</label>
+                </div>
+                <div class="ws-footer learner-editor-actions"><span class="ws-footer-meta" id="learner-editor-status"></span><div class="learner-editor-actions-buttons"><button id="learner-editor-cancel" class="workspace-secondary-action" onclick="cancelLearnerTaskEdit()" hidden><span class="icn icn-close icn-sm" aria-hidden="true"></span>Cancel</button><button id="learner-editor-submit" class="workspace-primary-action" onclick="createLearnerTask()"><span class="icn icn-plus icn-sm" aria-hidden="true"></span>Create task</button></div></div>
+            </section>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LEARNER ACTIVITY / RESULT MODAL -->
+<div class="modal-overlay" id="learner-activity-modal">
+    <div class="modal-content learner-activity-modal-content advanced-modal-content">
+        <div class="modal-header"><span>Learner activity</span><button onclick="closeLearnerActivityModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button></div>
+        <div class="modal-body learner-activity-body" id="learner-activity-body"></div>
+    </div>
+</div>
+
+<!-- ANKI ROLE MODAL -->
+<div class="modal-overlay" id="anki-role-modal">
+    <div class="modal-content anki-role-modal-content advanced-modal-content">
+        <div class="modal-header">
+            <button onclick="backToRolesFromAnki()" class="about-you-back modal-back-btn" title="Back"><span class="icn icn-arrow-left icn-sm" aria-hidden="true"></span>Back</button>
+            <span>Anki</span>
+            <button onclick="closeAnkiRoleModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body anki-role-body" id="anki-role-body">
+            <div class="anki-empty-state">Loading Anki study status...</div>
+        </div>
+    </div>
+</div>
+
+<!-- ASSISTANT ROLE MODAL -->
+<div class="modal-overlay" id="assistant-role-modal">
+    <div class="modal-content assistant-role-modal-content">
+        <div class="modal-header">
+            <button onclick="backToRolesFromAssistant()" class="about-you-back modal-back-btn" title="Back"><span class="icn icn-arrow-left icn-sm" aria-hidden="true"></span>Back</button>
+            <span>Assistant</span>
+            <label class="assistant-strong-logic-switch" title="Strong Logic uses the dedicated reasoning model for Assistant chats">
+                <span class="assistant-strong-logic-label">Strong Logic</span>
+                <button id="assistant-strong-logic-toggle" class="assistant-strong-logic-toggle" type="button" role="switch" aria-checked="false" aria-label="Strong Logic off" title="Strong Logic: Off" onclick="toggleAssistantStrongLogic()">
+                    <span id="assistant-strong-logic-state" class="assistant-strong-logic-state" aria-hidden="true">OFF</span>
+                    <span class="assistant-strong-logic-knob" aria-hidden="true"></span>
+                </button>
+            </label>
+            <button onclick="closeAssistantRoleModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body assistant-role-body" id="assistant-role-body">
+            <!-- Content injected via JS -->
+        </div>
+    </div>
+</div>
+
+<!-- ASSISTANT OBSIDIAN MEMORY CURATOR -->
+<div class="modal-overlay" id="assistant-memory-picker-modal">
+    <div class="modal-content assistant-memory-picker-content">
+        <div class="modal-header">
+            <span>Curate Obsidian memory</span>
+            <button onclick="closeAssistantMemoryPicker()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body assistant-memory-picker-body">
+            <div id="assistant-memory-picker-vault" class="assistant-memory-picker-vault" hidden></div>
+            <div class="assistant-memory-picker-layout">
+                <div class="assistant-memory-picker-left">
+                    <div class="assistant-memory-picker-toolbar">
+                        <button type="button" class="workspace-secondary-action" id="assistant-memory-picker-up" onclick="browseAssistantMemoryParent()"><span class="icn icn-arrow-up-sm icn-sm" aria-hidden="true"></span>Up</button>
+                        <button type="button" class="workspace-secondary-action" onclick="selectAssistantMemoryCurrentFolder()"><span class="icn icn-check icn-sm" aria-hidden="true"></span>Select this folder</button>
+                        <span id="assistant-memory-picker-current" class="assistant-memory-picker-path">Vault root</span>
+                    </div>
+                    <div id="assistant-memory-picker-list" class="assistant-memory-picker-list"></div>
+                </div>
+                <div class="assistant-memory-picker-right">
+                    <div class="assistant-memory-picker-selection">
+                        <div class="form-section-title">Selected</div>
+                        <span id="assistant-memory-picker-selected" class="assistant-memory-picker-selected-copy">Nothing selected</span>
+                    </div>
+                    <div id="assistant-note-extraction-options" class="assistant-note-extraction-options" hidden>
+                        <div class="assistant-extraction-heading">
+                            <div>
+                                <strong>Generate an important memory</strong>
+                                <small id="assistant-note-source-info">Select the whole note or one chapter.</small>
+                            </div>
+                        </div>
+                        <label class="assistant-extraction-scope">
+                            <span>Scope</span>
+                            <select id="assistant-note-chapter-select" class="form-control">
+                                <option value="">Entire note</option>
+                            </select>
+                        </label>
+                        <div class="assistant-extraction-mode-grid">
+                            <label class="assistant-extraction-mode selected">
+                                <input type="radio" name="assistant-extraction-mode" value="simple" checked onchange="syncAssistantExtractionMode()">
+                                <strong>Simple extraction</strong>
+                                <small>Core subject, conclusions and indispensable concepts only.</small>
+                                <em id="assistant-simple-limit">Up to 1,200 characters</em>
+                            </label>
+                            <label class="assistant-extraction-mode">
+                                <input type="radio" name="assistant-extraction-mode" value="complex" onchange="syncAssistantExtractionMode()">
+                                <strong>Complex extraction</strong>
+                                <small>Structure, mechanisms, relationships, qualifications and conclusions.</small>
+                                <em id="assistant-complex-limit">Up to 3,600 characters</em>
+                            </label>
+                        </div>
+                        <button type="button" id="assistant-extract-memory-button" class="workspace-primary-action" onclick="extractAssistantNoteMemory()"><span class="icn icn-book-open icn-sm" aria-hidden="true"></span>Read with model and save memory</button>
+                    </div>
+                    <label id="assistant-memory-description-field" class="assistant-memory-description-field">
+                        <span>Description</span>
+                        <textarea id="assistant-memory-description" maxlength="4000" rows="4" placeholder="Describe what this file or folder means and how Saya should understand it."></textarea>
+                    </label>
+                    <div id="assistant-memory-picker-status" class="assistant-role-hint"></div>
+                </div>
+            </div>
+            <div class="ws-footer assistant-memory-picker-footer">
+                <button type="button" class="workspace-secondary-action" onclick="closeAssistantMemoryPicker()"><span class="icn icn-close icn-sm" aria-hidden="true"></span>Cancel</button>
+                <button type="button" id="assistant-save-description-button" class="workspace-primary-action" onclick="saveAssistantPathMemory()"><span class="icn icn-save icn-sm" aria-hidden="true"></span>Save description</button>
+            </div>        </div>
+    </div>
+</div>
+
+<!-- VIDEO RECOMMENDATIONS MODAL -->
+<div class="modal-overlay" id="video-recommendations-modal">
+    <div class="modal-content video-modal-content advanced-modal-content media-workspace-content">
+        <div class="modal-header">
+            <button onclick="backToToolsFromVideoRecommendations()" class="about-you-back modal-back-btn" title="Back"><span class="icn icn-arrow-left icn-sm" aria-hidden="true"></span>Back</button>
+            <span>Video Recommendations</span>
+            <button onclick="closeVideoRecommendationsModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body video-modal-body">
+            <div class="page-intro">
+                <div class="page-intro-copy"><h3 class="page-intro-title">Creator watchlist</h3><p>Track selected creators, refresh on demand and keep recommendations tied to sources you chose.</p></div>
+                <div class="workspace-mini-metrics"><span><strong id="video-workspace-creator-count">0</strong>creators</span><span><strong id="video-workspace-result-count">0</strong>updates</span></div>
+            </div>
+            <section class="video-control-panel">
+                <div class="form-row" style="margin-bottom:12px;">
+                    <div><div class="form-label">Auto open Daily Brief</div><p class="form-help">Opens the Daily Brief automatically when the app starts.</p></div>
+                    <label class="switch"><input type="checkbox" id="video-auto-open-checkbox" onchange="saveVideoRecommendationSettings()"><span class="switch-track"></span></label>
+                </div>
+                <div class="video-add-row">
+                    <span class="video-platform-fixed"><span class="bicn bicn-youtube" aria-hidden="true"></span>YouTube</span>
+                    <input id="video-creator-input" type="text" placeholder="Creator name, @handle, UID, or channel URL">
+                    <button onclick="addVideoCreator()"><span class="icn icn-plus icn-sm" aria-hidden="true"></span>Add</button>
+                </div>
+                <div class="video-actions-row">
+                    <button onclick="refreshVideoRecommendations()"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Refresh</button>
+                    <span id="video-recommendation-status"></span>
+                </div>
+                <div id="video-creator-list" class="video-creator-list"></div>
+            </section>
+            <section class="video-results-panel">
+                <div id="video-recommendation-list" class="video-recommendation-list"></div>
+            </section>
+        </div>
+    </div>
+</div>
+
+
+<!-- DAILY BRIEF MODAL -->
+<div class="modal-overlay" id="video-digest-modal">
+    <div class="modal-content video-digest-modal-content advanced-modal-content brief-workspace-content">
+        <div class="modal-header">
+            <button onclick="backToToolsFromVideoDigest()" class="about-you-back modal-back-btn" title="Back"><span class="icn icn-arrow-left icn-sm" aria-hidden="true"></span>Back</button>
+            <span>Daily Brief</span>
+            <button onclick="closeVideoDigestModal()" class="modal-close-btn" title="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+        </div>
+        <div class="modal-body video-digest-modal-body">
+            <div class="page-intro video-digest-topline">
+                <div>
+
+                    <div class="video-digest-title" id="daily-brief-title">Today with Saya</div>
+                    <div id="video-digest-status" class="video-digest-status"></div>
+                </div>
+                <div class="video-digest-actions">
+                    <button class="daily-brief-settings-toggle" onclick="toggleDailyBriefCardSettings()" title="Card settings" aria-label="Card settings">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                            <path d="M4 7h16"></path>
+                            <path d="M4 12h16"></path>
+                            <path d="M4 17h16"></path>
+                            <circle cx="9" cy="7" r="2"></circle>
+                            <circle cx="15" cy="12" r="2"></circle>
+                            <circle cx="11" cy="17" r="2"></circle>
+                        </svg>
+                    </button>
+                    <button onclick="refreshDailyBrief()"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Refresh</button>
+                    <button onclick="talkWithSayaAboutDailyBrief()"><span class="icn icn-chat icn-sm" aria-hidden="true"></span>Talk</button>
+                    <button onclick="openVideoRecommendationsModal()"><span class="icn icn-video icn-sm" aria-hidden="true"></span>Videos</button>
+                </div>
+            </div>
+            <div id="daily-brief-card-settings" class="daily-brief-card-settings" hidden>
+                <div class="daily-brief-settings-head">
+                    <span>Cards</span>
+                    <div>
+                        <button onclick="resetDailyBriefCardSettings()"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Reset</button>
+                        <button onclick="toggleDailyBriefCardSettings(false)"><span class="icn icn-close icn-sm" aria-hidden="true"></span>Close</button>
+                    </div>
+                </div>
+                <div id="daily-brief-card-settings-list" class="daily-brief-card-settings-list"></div>
+                <div class="daily-brief-settings-add">
+                    <input id="daily-brief-new-card-label" type="text" placeholder="Label">
+                    <input id="daily-brief-new-card-value" type="text" placeholder="Value">
+                    <input id="daily-brief-new-card-detail" type="text" placeholder="Detail">
+                    <button onclick="addDailyBriefCustomCard()"><span class="icn icn-plus icn-sm" aria-hidden="true"></span>Add</button>
+                </div>
+            </div>
+            <div class="daily-brief-shell">
+                <section class="daily-brief-panel daily-brief-today-panel">
+                    <div class="daily-brief-section-title">Today with Saya</div>
+                    <section class="daily-brief-opening" id="daily-brief-opening">Loading...</section>
+                    <section class="daily-brief-grid" id="daily-brief-grid"></section>
+                </section>
+                <section class="daily-brief-panel daily-brief-video-panel">
+                    <div class="daily-brief-section-title">Video Updates</div>
+                    <div id="video-digest-list" class="video-digest-list"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Keep original script logic but adapt slightly for new scroll targets -->
+        <div class="canvas-container" id="draggable-model">
+            <!-- [ADDED] Drag & Resize Handles -->
+            <div class="drag-bar" title="Drag to move"></div>
+            <div class="resize-handle nw"></div>
+            <div class="resize-handle ne"></div>
+            <div class="resize-handle sw"></div>
+            <div class="resize-handle se"></div>
+            <canvas id="mmd-canvas" style="width:100%; height:100%;"></canvas>
+            <!-- [ADDED] Loading overlay — covers canvas until model is fully loaded -->
+            <div class="mmd-loading-overlay" id="mmd-loading-overlay" hidden>
+                <div class="mmd-loading-spinner"></div>
+                <span class="mmd-loading-text">Loading…</span>
+            </div>
+
+            <!-- [ADDED] Nearly invisible 3D settings trigger -->
+            <button class="mmd-settings-trigger" id="mmd-settings-trigger" title="3D Settings" aria-label="3D Settings">
+                <span class="mmd-settings-dot" aria-hidden="true"></span>
+            </button>
+
+            <!-- [ADDED] 3D Settings Panel (to the RIGHT of model frame, no overlap) -->
+            <div class="mmd-settings-panel" id="mmd-settings-panel" hidden>
+                <div class="mmd-settings-head">
+                    <span>3D Settings</span>
+                    <button class="mmd-settings-close" id="mmd-settings-close" title="Close" aria-label="Close"><span class="icn icn-close icn-sm" aria-hidden="true"></span></button>
+                </div>
+                <div class="mmd-settings-body">
+                    <div class="mmd-settings-section-title">Model</div>
+                    <select id="mmd-model-select" class="mmd-settings-select"></select>
+
+                    <div id="mmd-tie-settings" hidden>
+                        <label for="mmd-tie-mode" class="mmd-settings-section-title" style="display:block">Tie Physics Lab</label>
+                        <select id="mmd-tie-mode" class="mmd-settings-select" aria-describedby="mmd-tie-hint"></select>
+                        <p id="mmd-tie-hint" style="font-size:12px;line-height:1.5;opacity:0.8;margin:8px 0" aria-live="polite"></p>
+                    </div>
+
+                    <div class="mmd-settings-section-title-row">
+                        <span class="mmd-settings-section-title">Lighting</span>
+                        <button class="mmd-more-toggle" id="mmd-more-toggle" title="Advanced lighting"><span class="icn icn-chevron-down icn-sm" aria-hidden="true"></span>More</button>
+                    </div>
+                    <div class="mmd-light-block">
+                        <div class="mmd-light-row">
+                            <span class="mmd-light-label">Ambient</span>
+                            <input type="color" id="mmd-ambient-color" value="#aaaaaa" title="Ambient Color">
+                            <input type="range" id="mmd-light-ambient" min="0" max="2" step="0.05" value="1">
+                        </div>
+                        <div class="mmd-light-row">
+                            <span class="mmd-light-label">Key</span>
+                            <input type="color" id="mmd-dir-color" value="#ffffff" title="Key Light Color">
+                            <input type="range" id="mmd-light-dir" min="0" max="2" step="0.05" value="1">
+                        </div>
+                        <div class="mmd-light-row">
+                            <span class="mmd-light-label">Top</span>
+                            <input type="color" id="mmd-top-color" value="#ffffff" title="Top Light Color">
+                            <input type="range" id="mmd-light-top" min="0" max="2" step="0.05" value="1">
+                        </div>
+                    </div>
+                    <label class="mmd-settings-row">
+                        <span>Background</span>
+                        <input type="color" id="mmd-bg-color" value="#000000">
+                    </label>
+
+                    <!-- [ADDED] Advanced lighting section (hidden until "More" clicked) -->
+                    <div class="mmd-advanced-lighting" id="mmd-advanced-lighting" hidden>
+                        <div class="mmd-adv-subsection">Rim Light</div>
+                        <div class="mmd-light-row">
+                            <span class="mmd-light-label">Color</span>
+                            <input type="color" id="mmd-rim-color" value="#4488ff">
+                            <input type="range" id="mmd-rim-intensity" min="0" max="3" step="0.05" value="0.6">
+                        </div>
+
+                        <div class="mmd-adv-subsection">Fill Light</div>
+                        <div class="mmd-light-row">
+                            <span class="mmd-light-label">Color</span>
+                            <input type="color" id="mmd-fill-color" value="#fff5e0">
+                            <input type="range" id="mmd-fill-intensity" min="0" max="2" step="0.05" value="0.3">
+                        </div>
+
+                        <div class="mmd-adv-subsection">Hemisphere</div>
+                        <div class="mmd-light-row">
+                            <span class="mmd-light-label">Sky</span>
+                            <input type="color" id="mmd-hemi-sky" value="#88aaff">
+                        </div>
+                        <div class="mmd-light-row">
+                            <span class="mmd-light-label">Ground</span>
+                            <input type="color" id="mmd-hemi-ground" value="#504030">
+                            <input type="range" id="mmd-hemi-intensity" min="0" max="2" step="0.05" value="0.4">
+                        </div>
+
+                        <div class="mmd-adv-subsection">Point Light</div>
+                        <div class="mmd-light-row">
+                            <span class="mmd-light-label">Color</span>
+                            <input type="color" id="mmd-point-color" value="#ffcc88">
+                            <input type="range" id="mmd-point-intensity" min="0" max="5" step="0.1" value="0">
+                        </div>
+
+                        <div class="mmd-adv-subsection">Fog</div>
+                        <div class="mmd-light-row">
+                            <span class="mmd-light-label">Color</span>
+                            <input type="color" id="mmd-fog-color" value="#000000">
+                            <input type="range" id="mmd-fog-density" min="0" max="0.15" step="0.001" value="0.035">
+                        </div>
+
+                        <div class="mmd-adv-subsection">Skybox</div>
+                        <label class="mmd-settings-row">
+                            <span>Enable</span>
+                            <input type="checkbox" id="mmd-skybox-enabled">
+                        </label>
+                        <div class="mmd-light-row">
+                            <input type="text" id="mmd-skybox-url" placeholder="Prefix: /static/skybox/nanji (auto-detects _R/_L/_U/_D/_F/_B or _RT/_LF/... + .jpg/.png/.tga), or panorama: /static/skybox/pano.jpg" style="flex:1;min-width:0;box-sizing:border-box">
+                        </div>
+                        <div class="mmd-light-row">
+                            <span class="mmd-light-label">Rotate</span>
+                            <input type="range" id="mmd-skybox-rotation" min="0" max="360" step="1" value="0">
+                        </div>
+                        <label class="mmd-settings-row">
+                            <span>Reflection</span>
+                            <input type="checkbox" id="mmd-skybox-env" title="Also use as environment reflection (PBR materials only; limited effect on MMD toon shading)">
+                        </label>
+                    </div>
+                    <div class="mmd-settings-actions">
+                        <button class="mmd-settings-btn secondary" id="mmd-light-reset"><span class="icn icn-refresh icn-sm" aria-hidden="true"></span>Reset</button>
+                        <button class="mmd-settings-btn secondary" id="mmd-light-save-default" title="Save current lighting as this model's default"><span class="icn icn-save icn-sm" aria-hidden="true"></span>Default</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <nav id="question-index" class="question-index" aria-label="User question index" hidden>
+        <div id="question-index-list" class="question-index-list"></div>
+    </nav>
+
+    <div id="memory-candidate-stack" class="memory-candidate-stack" aria-live="polite"></div>
+
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/mmd-tie-physics.js?v=20260908-tie1"></script>
+    <!-- g22-20260811-ai-memory-compression -->
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/pcm_voice_player.js?v=20261010-1"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/voice_settings.js?v=20261028-runtime-final"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/chat_experience.js?v=20261028-runtime-final"></script>
+    <script type="application/x-saya-boot" data-api-bootstrap="1" data-web-boot-src="/static/js/local_api_profile.js?v=20261028-search-providers"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/app.js?v=20261101-proactive73"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/chat_agents.js?v=20261023-1"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/browser_settings_archive.js?v=20261028-runtime-final"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/qq_settings.js?v=20261031-media-controls"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/qq_media.js?v=20261031-voice"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/qq_memory_management.js?v=20261031-group-access"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/qq_group_context.js?v=20261031-owner-input"></script>
+    <script type="application/x-saya-boot" data-web-boot-src="/static/js/qq_contacts.js?v=20261031-owner-input"></script>
+</body>
+</html>

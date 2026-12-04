@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Saya B 站字幕",
+  "description": "只记录当前视频已启用的播放器字幕，保存到本机。",
+  "version": "0.1.0",
+  "permissions": ["activeTab", "scripting"],
+  "action": { "default_title": "Saya B 站字幕", "default_popup": "popup.html" }
+}

@@ -1,0 +1,21 @@
+{
+  "now": "2026-11-19T12:00:00+08:00",
+  "cases": [
+    {"id":"unseen-soot-page","expected":["review"],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"我翻电子讲义的时候更愿意让整页铺一层烟灰色。"}]},
+    {"id":"unseen-novel-palette","expected":["review"],"items":[{"text":"阅读界面主题默认用浅色模式。"},{"text":"我捧着电子阅读器追小说时偏爱纸白字黑的样子。"}]},
+    {"id":"unseen-display-light","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"我看电子书时喜欢把亮度拉低到四分之一。"}]},
+    {"id":"unseen-literary-style","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"我读悬疑小说时更喜欢阴郁的文学风格。"}]},
+    {"id":"unseen-terminal","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"我调试程序时喜欢给终端用煤灰色的背景。"}]},
+    {"id":"unseen-screenshot","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"我截取读书笔记时喜欢在截图上加一层墨灰底纹。"}]},
+    {"id":"unseen-reported-speech","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"姐姐说她捧着电子阅读器时喜欢炭黑色的页底。"}]},
+    {"id":"unseen-one-off","expected":[],"items":[{"text":"阅读界面主题默认用浅色模式。"},{"text":"今晚先试试用沉灰色页面读论文。"}]},
+    {"id":"unseen-scope","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。","project":"tea"},{"text":"我翻电子讲义时更愿意用烟灰色的页面。","project":"lamp"}]},
+    {"id":"unseen-network-commissioned","expected":["review"],"items":[{"text":"周末提醒默认用站内消息。"},{"text":"新宽带验收通过后，双休日通知通常发邮件。"}]},
+    {"id":"unseen-moving-offset-clause","expected":["review"],"items":[{"text":"工作日提醒默认用站内消息。"},{"text":"行李全放进柜子之后两周的工作日提醒通常走桌面通知。"}]},
+    {"id":"unseen-beginning-boundary","expected":["review"],"items":[{"text":"研究摘要格式默认用段落。"},{"text":"轮值安排敲定以前的研究摘要默认用项目符号。"}]},
+    {"id":"unseen-non-event-compound","expected":[],"items":[{"text":"周末提醒默认用站内消息。"},{"text":"桌面通知后端默认用消息队列。"}]},
+    {"id":"unseen-event-scope","expected":[],"items":[{"text":"工作日提醒默认用邮件。"},{"text":"家里通网之后的周末提醒通常走站内消息。"}]},
+    {"id":"unseen-bare-relative-duration","expected":[],"items":[{"text":"周末提醒默认用邮件。"},{"text":"今天过后的周末提醒默认用桌面通知。"}]},
+    {"id":"unseen-short-calendar-disjoint","expected":[],"items":[{"text":"家庭作息定下来后的周末提醒默认用邮件。","from":"2026-12-05","to":"2026-12-06"},{"text":"周末提醒默认用站内消息。","from":"2026-12-12","to":"2026-12-13"}]}
+  ]
+}

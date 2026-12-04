@@ -1,0 +1,88 @@
+[
+  {
+    "id": "public-2026-11-18-backup",
+    "status": "pending",
+    "topic": "Git 与离机备份应各保存什么？",
+    "claim": "Git 版本化源码和可公开文档，先将运行数据制成一致快照，再用 Restic 加密保存到另一台主机。恢复时用快照关联的代码版本重建实例。",
+    "confidence": "high",
+    "counterexample_note": "Git 的二进制属性也能记录已关闭数据库的一次性副本，但不提供数据库取快照、敏感历史隔离与业务恢复验证。每份备份仍须在空目录验证会话、纠错和来源。",
+    "evidence": [
+      {
+        "source_id": "sqlite-backup",
+        "title": "SQLite Online Backup API",
+        "url": "https://sqlite.org/backup.html",
+        "quote": "The online backup API allows the contents of one database to be copied into another database file",
+        "relation": "supports"
+      },
+      {
+        "source_id": "restic-repo",
+        "title": "Restic · Preparing a new repository",
+        "url": "https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html",
+        "quote": "The repository can be stored locally, or on some remote server or service.",
+        "relation": "supports"
+      },
+      {
+        "source_id": "git-binary",
+        "title": "Git · gitattributes",
+        "url": "https://git-scm.com/docs/gitattributes",
+        "quote": "Marking files as binary",
+        "relation": "contradicts"
+      }
+    ]
+  },
+  {
+    "id": "public-2026-11-18-notifications",
+    "status": "pending",
+    "topic": "Windows 优先和 QQ 兜底怎样区分送达与已处理？",
+    "claim": "以 Windows 客户端心跳判断桌面可达，用用户点击并打开对应待阅项作为确认。PC 不可达或等待确认超时后，同一提醒才进入 QQ 兜底。",
+    "confidence": "medium",
+    "counterexample_note": "电脑开着但用户不在、系统静默、托盘程序没启动，均可能出现未处理。通知已显示不能代替确认。QQ 回执不明时维持未知并核对，避免补发成第二条。",
+    "evidence": [
+      {
+        "source_id": "windows-toast",
+        "title": "Microsoft · App notification activation",
+        "url": "https://learn.microsoft.com/windows/apps/develop/notifications/app-notifications/app-notifications-quickstart",
+        "quote": "The user clicks the notification body and your app should launch or come to the foreground, displaying relevant content.",
+        "relation": "supports"
+      },
+      {
+        "source_id": "windows-toast-console",
+        "title": "Microsoft · Console app notification limits",
+        "url": "https://learn.microsoft.com/windows/apps/develop/notifications/app-notifications/app-notifications-console",
+        "quote": "The console app must remain running to receive activation callbacks when notifications are clicked.",
+        "relation": "contradicts"
+      }
+    ]
+  },
+  {
+    "id": "public-2026-11-18-video",
+    "status": "pending",
+    "topic": "视频更新跟踪如何脱离浏览器 Cookie？",
+    "claim": "把跟踪公开更新做成独立、只读的连接器。YouTube 频道更新优先试公开 Atom 源，B 站对所需字段先查官方开放接口，缺少授权或稳定来源时保留手工链接入口。",
+    "confidence": "medium",
+    "counterexample_note": "YouTube 推送模式要求回调服务，已验证的文档说明支持上传与标题、描述变化，不能据此推定覆盖全部历史。B 站用户相关数据有授权限制，开放接口的文档不能证明能监控任意 UP 主。本批未用任何账户做线上调用。",
+    "evidence": [
+      {
+        "source_id": "youtube-atom",
+        "title": "Google · YouTube Subscribe to Push Notifications",
+        "url": "https://developers.google.com/youtube/data/guides/push_notifications",
+        "quote": "Your PubSubHubbub callback server receives Atom feed notifications",
+        "relation": "supports"
+      },
+      {
+        "source_id": "youtube-uploads",
+        "title": "Google · YouTube Sample API Requests",
+        "url": "https://developers.google.com/youtube/data/sample_requests",
+        "quote": "When you submit an unauthenticated request, you need to include the key argument",
+        "relation": "contradicts"
+      },
+      {
+        "source_id": "bilibili-open",
+        "title": "哔哩哔哩开放平台 · 开放文档",
+        "url": "https://openhome.bilibili.com/doc",
+        "quote": "包括用户授权后的用户数据、稿件数据等能力",
+        "relation": "supports"
+      }
+    ]
+  }
+]

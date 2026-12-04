@@ -1,0 +1,21 @@
+{
+  "now": "2026-11-19T12:00:00+08:00",
+  "cases": [
+    {"id":"context-dark-background-original","expected":["review"],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"看长文章我喜欢把眼前的界面换成暗底。"}]},
+    {"id":"context-darker-paper","expected":["review"],"items":[{"text":"阅读界面主题默认用浅色模式。"},{"text":"读长文时我更习惯用较暗的底色。"}]},
+    {"id":"context-dark-mode-explicit","expected":["duplicate"],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"阅读主题通常用夜间模式。"}]},
+    {"id":"context-projector-unrelated","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"做幻灯片时我喜欢暗底。"}]},
+    {"id":"context-quotation-is-not-preference","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"朋友说看长文章时更喜欢用暗底。"}]},
+    {"id":"context-one-off-is-not-default","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"今晚读长文时我更喜欢用黑底。"}]},
+    {"id":"context-reading-is-project-scoped","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。","project":"tea"},{"text":"看长文章我更喜欢用暗底。","project":"lamp"}]},
+    {"id":"context-moving-original","expected":["review"],"items":[{"text":"周末提醒默认用站内消息。"},{"text":"搬家后的周末提醒默认用桌面通知。"}]},
+    {"id":"context-return-from-trip","expected":["review"],"items":[{"text":"提醒方式默认用站内消息。"},{"text":"出差回来后，提醒方式默认用邮件。"}]},
+    {"id":"context-reopen-next-term","expected":["review"],"items":[{"text":"阅读界面主题默认用浅色模式。"},{"text":"开学后的阅读界面主题默认用深色模式。"}]},
+    {"id":"context-same-default-relative-boundary","expected":["review"],"items":[{"text":"周末提醒默认用站内消息。"},{"text":"搬完家后的双休日通知通常走站内信。"}]},
+    {"id":"context-relative-disjoint-absolute-bounds","expected":[],"items":[{"text":"搬家后的提醒方式默认用邮件。","from":"2026-11-20","to":"2026-11-22"},{"text":"提醒方式默认用桌面通知。","from":"2026-11-23","to":"2026-11-28"}]},
+    {"id":"context-relative-different-weekly-days","expected":[],"items":[{"text":"搬家后的周末提醒默认用邮件。"},{"text":"工作日提醒默认用桌面通知。"}]},
+    {"id":"context-workdays-clocks-touching","expected":[],"items":[{"text":"工作日08:00-10:00的提醒默认用站内消息。"},{"text":"工作日10:00-12:00的提醒默认用桌面通知。"}]},
+    {"id":"context-time-zone-real-overlap","expected":["conflict"],"items":[{"text":"阅读界面主题默认用浅色模式。","from":"2026-11-21T09:00:00+08:00","to":"2026-11-21T12:00:00+08:00"},{"text":"阅读界面主题默认用深色模式。","from":"2026-11-21T03:00:00Z","to":"2026-11-21T06:00:00Z"}]},
+    {"id":"context-fuzzy-anchor","expected":["review"],"items":[{"text":"周末提醒默认用站内消息。"},{"text":"生活节奏稳定后的周末提醒默认用桌面通知。"}]}
+  ]
+}

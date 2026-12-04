@@ -1,0 +1,15 @@
+[Unit]
+Description=Review the completed Saya Restic drill for the web inbox
+StartLimitIntervalSec=3h
+StartLimitBurst=12
+
+[Service]
+Type=oneshot
+Environment=SAYA_LAB_DIR=%h/Dear/.saya-tools/bilibili-spark
+Environment=SAYA_RESTORE_RECEIPT_DIRECTORY=%h/Dear/.saya-tools/stability-20261122
+Environment=SAYA_RESTORE_REVIEW_LAST_SLOT=2026-12-07T07:30:00+08:00
+ExecStart=%h/Dear/saya-next/scripts/research-lab.sh run-recovery-review 2026-11-30T07:30:00+08:00
+UMask=0077
+TimeoutStartSec=45s
+Restart=on-failure
+RestartSec=10min

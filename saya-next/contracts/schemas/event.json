@@ -1,0 +1,14 @@
+{
+  "$id": "urn:saya-next:turn-event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["turn_id", "sequence", "type", "created_at", "public_payload", "private_payload"],
+  "properties": {
+    "turn_id": {"type": "string", "pattern": "^[0-9a-f-]{36}$"},
+    "sequence": {"type": "integer", "minimum": 0},
+    "type": {"enum": ["turn.started", "assistant.message.delta", "memory.sources", "turn.completed", "turn.failed", "turn.interrupted"]},
+    "created_at": {"type": "string"},
+    "public_payload": {"type": "object"},
+    "private_payload": {"type": "null"}
+  }
+}

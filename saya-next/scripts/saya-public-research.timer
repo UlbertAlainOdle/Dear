@@ -1,0 +1,10 @@
+[Unit]
+Description=Collect Saya public research every morning at 07:30 Beijing time
+
+[Timer]
+OnCalendar=*-*-* 07:30:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

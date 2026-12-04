@@ -1,0 +1,13 @@
+{
+  "now": "2026-11-19T12:00:00+08:00",
+  "cases": [
+    {"id":"holdout-document-surface","expected":["review"],"items":[{"text":"阅读主题通常用夜间模式。"},{"text":"阅读文档的时候我偏向用深色底。"}]},
+    {"id":"holdout-ebook-background","expected":["review"],"items":[{"text":"阅读界面主题通常用浅色模式。"},{"text":"读电子书的时候我习惯用暗色背景。"}]},
+    {"id":"holdout-reading-quote","expected":[],"items":[{"text":"阅读主题通常用夜间模式。"},{"text":"有人说读电子书用暗色背景比较舒服。"}]},
+    {"id":"holdout-moving-offset","expected":["review"],"items":[{"text":"周末提醒默认用站内消息。"},{"text":"搬家之后两周的双休日提醒通常走桌面通知。"}]},
+    {"id":"holdout-relative-disjoint-hours","expected":[],"items":[{"text":"复工后的工作日08:00-10:00的提醒默认用邮件。"},{"text":"工作日10:00-12:00的提醒默认用桌面通知。"}]},
+    {"id":"holdout-relative-separates-weekdays","expected":[],"items":[{"text":"假期结束后的工作日提醒默认用桌面通知。"},{"text":"周末提醒默认用站内消息。"}]},
+    {"id":"holdout-metaphorical-surface","expected":["review"],"items":[{"text":"阅读主题默认用深色模式。"},{"text":"看文档时我习惯用墨色衬底。"}]},
+    {"id":"holdout-informal-event","expected":["review"],"items":[{"text":"工作日提醒默认用站内消息。"},{"text":"新居收拾妥当后的工作日提醒默认用邮件。"}]}
+  ]
+}

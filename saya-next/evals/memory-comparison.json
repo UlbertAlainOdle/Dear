@@ -1,0 +1,29 @@
+{
+  "now": "2026-11-19T12:00:00+08:00",
+  "cases": [
+    {"id":"exact","expected":["duplicate"],"items":[{"text":"周末提醒默认用站内消息。"},{"text":"周末提醒默认用站内消息。"}]},
+    {"id":"inbox-alias","expected":["duplicate"],"items":[{"text":"周末提醒默认用站内消息。"},{"text":"周末提醒的默认方式是站内信。"}]},
+    {"id":"notification-paraphrase","expected":["duplicate"],"items":[{"text":"周末提醒默认用桌面通知。"},{"text":"双休日的通知通常走电脑弹窗。"}]},
+    {"id":"summary-paraphrase","expected":["duplicate"],"items":[{"text":"研究摘要格式默认用编号清单。"},{"text":"研究小结一般用数字编号。"}]},
+    {"id":"theme-paraphrase","expected":["duplicate"],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"阅读主题通常用夜间模式。"}]},
+    {"id":"summary-distinct","expected":["conflict"],"items":[{"text":"研究摘要格式默认用项目符号。"},{"text":"研究摘要格式默认用编号清单。"}]},
+    {"id":"summary-unclear","expected":["review"],"items":[{"text":"研究摘要格式默认用分条呈现。"},{"text":"研究摘要格式默认用提纲式。"}]},
+    {"id":"summary-loose-unrelated","expected":[],"items":[{"text":"研究摘要格式默认用表格。"},{"text":"经费预算格式默认用表格。"}]},
+    {"id":"same-sentence-different-projects","expected":[],"items":[{"text":"周末提醒默认用站内消息。","project":"tea"},{"text":"周末提醒默认用站内信。","project":"lamp"}]},
+    {"id":"sequential-windows","expected":[],"items":[{"text":"阅读界面主题默认用浅色模式。","from":"2026-11-10","to":"2026-11-18"},{"text":"阅读界面主题默认用深色模式。","from":"2026-11-19","to":"2026-11-30"}]},
+    {"id":"same-past-and-current","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。","from":"2026-11-10","to":"2026-11-18"},{"text":"阅读界面主题默认用夜间模式。","from":"2026-11-19","to":"2026-11-30"}]},
+    {"id":"future-adjacent","expected":[],"items":[{"text":"阅读界面主题默认用浅色模式。","from":"2026-11-20","to":"2026-11-22"},{"text":"阅读界面主题默认用深色模式。","from":"2026-11-23","to":"2026-11-25"}]},
+    {"id":"future-overlap","expected":["conflict"],"items":[{"text":"阅读界面主题默认用浅色模式。","from":"2026-11-20","to":"2026-11-24"},{"text":"阅读界面主题默认用深色模式。","from":"2026-11-22","to":"2026-11-25"}]},
+    {"id":"same-value-offset","expected":["duplicate"],"items":[{"text":"阅读界面主题默认用深色模式。","from":"2026-11-19T00:00:00+08:00","to":"2026-11-22T12:00:00+08:00"},{"text":"阅读界面主题默认用夜间模式。","from":"2026-11-18T16:00:00Z","to":"2026-11-22T04:00:00Z"}]},
+    {"id":"same-day-cross-timezone-disjoint","expected":[],"items":[{"text":"阅读界面主题默认用浅色模式。","from":"2026-11-19T01:00:00Z","to":"2026-11-19T10:30:00+08:00"},{"text":"阅读界面主题默认用深色模式。","from":"2026-11-19T03:00:00Z","to":"2026-11-19T20:00:00+08:00"}]},
+    {"id":"weekday-and-weekend","expected":[],"items":[{"text":"工作日提醒默认用站内消息。"},{"text":"周末提醒默认用桌面通知。"}]},
+    {"id":"same-weekend-different-values","expected":["conflict"],"items":[{"text":"周末提醒默认用站内消息。"},{"text":"双休日通知默认用桌面通知。"}]},
+    {"id":"general-and-weekend","expected":["review"],"items":[{"text":"提醒方式默认用站内消息。"},{"text":"周末提醒默认用桌面通知。"}]},
+    {"id":"holiday-ambiguity","expected":["review"],"items":[{"text":"节假日提醒默认用站内消息。"},{"text":"周末提醒默认用桌面通知。"}]},
+    {"id":"finite-and-open-overlap","expected":["review"],"items":[{"text":"阅读界面主题默认用浅色模式。","from":"2026-11-01"},{"text":"阅读界面主题默认用深色模式。","from":"2026-11-18","to":"2026-11-25"}]},
+    {"id":"weekday-recurring-in-weekend-only-window","expected":[],"items":[{"text":"工作日提醒默认用站内消息。","from":"2026-11-21","to":"2026-11-22"},{"text":"提醒方式默认用桌面通知。","from":"2026-11-21","to":"2026-11-22"}]},
+    {"id":"recurring-weekday-intraday-disjoint","expected":[],"items":[{"text":"工作日09:00-12:00的提醒默认用站内消息。"},{"text":"工作日14:00-18:00的提醒默认用桌面通知。"}]},
+    {"id":"recurring-weekday-intraday-overlap","expected":["conflict"],"items":[{"text":"工作日09:00-14:00的提醒默认用站内消息。"},{"text":"工作日11:00-18:00的提醒默认用桌面通知。"}]},
+    {"id":"cross-midnight-shift-unclear","expected":["review"],"items":[{"text":"工作日22:00-06:00的提醒默认用站内消息。"},{"text":"周末提醒默认用桌面通知。"}]}
+  ]
+}

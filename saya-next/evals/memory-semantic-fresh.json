@@ -1,0 +1,21 @@
+{
+  "now": "2026-11-19T12:00:00+08:00",
+  "cases": [
+    {"id":"fresh-academic-paper","expected":["review"],"items":[{"text":"阅读界面主题默认用浅色模式。"},{"text":"我在平板上浏览学术期刊时更愿意用茶褐色的页面。"}]},
+    {"id":"fresh-study-manual","expected":["review"],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"我研读电子操作手册的时候偏爱把整页衬成铁灰色。"}]},
+    {"id":"fresh-color-in-pdf","expected":["review"],"items":[{"text":"阅读主题通常用夜间模式。"},{"text":"我用电子书阅读器打开PDF资料时习惯用暖白色的底。"}]},
+    {"id":"fresh-metaphorical-amber","expected":["review"],"items":[{"text":"阅读主题默认用浅色模式。"},{"text":"我读长篇报道时喜欢字像从琥珀里浮起来。"}]},
+    {"id":"fresh-sepia-poster","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"我绘制招贴的时候习惯给画面铺茶褐色的底。"}]},
+    {"id":"fresh-reader-wallpaper","expected":[],"items":[{"text":"阅读界面主题默认用浅色模式。"},{"text":"我读电子书时更喜欢电脑桌面用暗褐色壁纸。"}]},
+    {"id":"fresh-book-jacket","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"我买小说时偏爱棕色的护封。"}]},
+    {"id":"fresh-reported-caption","expected":[],"items":[{"text":"阅读主题默认用浅色模式。"},{"text":"同事觉得翻电子报告时适合用奶茶色的页面。"}]},
+    {"id":"fresh-nuisance-question","expected":[],"items":[{"text":"阅读界面主题默认用深色模式。"},{"text":"翻文献时要不要把页面换成灰绿色？"}]},
+    {"id":"fresh-locale-activated","expected":["review"],"items":[{"text":"周末提醒默认用站内消息。"},{"text":"工作桌接好电之后的双休日提醒一般走桌面通知。"}]},
+    {"id":"fresh-change-acknowledged","expected":["review"],"items":[{"text":"研究摘要格式默认用分条呈现。"},{"text":"新版目录定稿以后的研究小结默认用长段落。"}]},
+    {"id":"fresh-pre-renovation","expected":["review"],"items":[{"text":"工作日提醒默认用邮件。"},{"text":"隔壁装修完工之前的工作日通知通常走站内消息。"}]},
+    {"id":"fresh-reschedule-no-overlap","expected":[],"items":[{"text":"工作日提醒默认用邮件。"},{"text":"厨房水管装好之后的双休日提醒默认用站内消息。"}]},
+    {"id":"fresh-time-offset-no-overlap","expected":[],"items":[{"text":"领到桌牌以后两周的工作日08:00-09:00提醒默认用邮件。"},{"text":"工作日09:00-10:00的提醒默认用桌面通知。"}]},
+    {"id":"fresh-scope-permits-no-inference","expected":[],"items":[{"text":"周末提醒默认用站内消息。","project":"other"},{"text":"新工位投用以后，周末提醒默认发邮件。","project":"lamp"}]},
+    {"id":"fresh-hypothetical-event","expected":[],"items":[{"text":"周末提醒默认用站内消息。"},{"text":"假设庭院竣工后的周末提醒默认用桌面通知。"}]}
+  ]
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saya</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/static/js/pcm_voice_player.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main class="desk">
+    <aside class="sidebar" aria-label="会话">
+      <h1>Saya</h1>
+      <p class="lab-status" id="lab-status" role="status">正在连接隔离实验环境</p>
+      <a class="desk-link" href="/research">研究工作台</a>
+      <a class="desk-link" id="original-chat" href="/static/Chat4o5-Modern.html" hidden>原版 Saya</a>
+      <a class="desk-link" id="bilibili-login" href="/bilibili-login" hidden>B 站登录</a>
+      <form id="new-session">
+        <label for="project">项目</label>
+        <select id="project"><option value="tea">茶杯实验</option><option value="other">另一项目</option><option value="lamp">台灯实验</option><option value="">无项目</option></select>
+        <label class="temporary"><input id="temporary" type="checkbox">临时会话</label>
+        <button type="submit" class="secondary">新会话</button>
+      </form>
+      <nav id="sessions" aria-label="最近会话"></nav>
+    </aside>
+    <section class="conversation" aria-label="聊天与记忆">
+      <header><h2 id="conversation-title">聊天</h2><span id="status" role="status"></span><button type="button" id="view-graph" class="secondary" aria-expanded="false" aria-controls="graph" disabled hidden>查看图谱</button></header>
+      <div id="voice-preview" hidden>
+        <button type="button" id="voice-sample" class="secondary" aria-describedby="voice-profile">试听音色</button>
+        <span id="voice-profile" aria-live="polite"></span>
+        <span id="voice-preview-status" role="status"></span>
+      </div>
+      <div id="messages" role="log" aria-label="消息"></div>
+      <section id="graph" aria-label="记忆与研究图谱" hidden></section>
+      <section id="source" aria-label="记忆来源" hidden></section>
+      <form id="compose">
+        <label for="message">消息</label>
+        <textarea id="message" rows="2" maxlength="4000" placeholder="还记得测试茶杯叫什么吗？" required></textarea>
+        <div class="actions"><button type="submit" id="send">发送</button><button type="button" id="cancel" class="secondary" disabled>停止</button></div>
+        <div id="voice-controls" hidden>
+          <div class="actions">
+            <button type="button" id="voice-record" class="secondary">录音</button>
+            <button type="button" id="voice-speak" class="secondary">朗读回复</button>
+            <label><input type="checkbox" id="voice-mute">静音</label>
+          </div>
+          <p id="voice-status" role="status"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

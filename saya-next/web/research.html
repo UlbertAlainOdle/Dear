@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>研究工作台 · Saya</title>
+  <link rel="stylesheet" href="/style.css?v=4">
+  <script type="module" src="/research.js?v=8"></script>
+  <script defer src="/workspace-navigation.js?v=5"></script>
+</head>
+<body>
+  <main class="desk">
+    <aside class="sidebar" aria-label="Saya 导航">
+      <h1>Saya</h1>
+      <a class="desk-link" href="/static/Chat4o5-Modern.html" data-saya-chat-link data-prototype-fallback="/">返回聊天</a>
+      <a class="desk-link" href="#operations">运行与审批</a>
+      <p data-saya-chat-link-status role="status"></p>
+    </aside>
+    <section class="research" aria-labelledby="research-title">
+      <header class="research-header">
+        <div><h2 id="research-title">研究工作台</h2><p id="research-review-access" hidden></p></div>
+        <button type="button" id="refresh-research" class="secondary">刷新</button>
+      </header>
+      <section id="research-inbox" aria-labelledby="research-inbox-title" hidden>
+        <h3 id="research-inbox-title">研究待阅</h3>
+        <p id="inbox-status" aria-live="polite"></p>
+        <ul id="research-notices"></ul>
+      </section>
+      <form id="research-filter" class="research-controls" hidden>
+        <label>研究标题 <input type="search" id="research-topic" maxlength="100"></label>
+        <button id="research-search" type="submit">查找</button>
+      </form>
+      <p id="research-status" role="status">正在读取台账</p>
+      <div id="findings"></div>
+      <nav id="research-pages" class="research-controls" aria-label="研究台账翻页" hidden>
+        <button id="research-previous" type="button" class="secondary">上一页</button>
+        <button id="research-next" type="button" class="secondary">下一页</button>
+      </nav>
+      <details class="research-audit" id="operations">
+        <summary>运行与审批</summary>
+        <section aria-labelledby="research-runs">
+          <h3 id="research-runs">每日研究运行</h3>
+          <p id="research-runs-status" role="status"></p>
+          <ol id="research-run-list"></ol>
+        </section>
+        <section aria-labelledby="recovery-reviews" id="recovery-reviews-panel" hidden>
+          <h3 id="recovery-reviews">备份恢复复核</h3>
+          <p id="recovery-reviews-status" role="status"></p>
+          <ul id="recovery-reviews-list"></ul>
+        </section>
+        <section aria-labelledby="supervision-heading" hidden id="research-supervision">
+          <h3 id="supervision-heading">审批与 Skills</h3>
+          <p id="research-operations-status" role="status"></p>
+          <div id="research-operations-list"></div>
+        </section>
+      </details>
+      <details class="research-audit">
+        <summary>审计记录</summary>
+        <p id="audit-scope" hidden></p>
+        <ol id="audit-log"></ol>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

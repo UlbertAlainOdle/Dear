@@ -1,0 +1,16 @@
+[Unit]
+Description=Collect the daily Saya public research and publish it to the web inbox
+StartLimitIntervalSec=45min
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+Environment=SAYA_LAB_DIR=%h/Dear/.saya-tools/bilibili-spark
+Environment=SAYA_LAB_NOTIFY_RESEARCH=1
+Environment=SAYA_LAB_MODEL_URL=http://127.0.0.1:18082/v1
+Environment=SAYA_LAB_MODEL_ID=qwen3.6-35b-a3b-nvfp4
+ExecStart=%h/Dear/saya-next/scripts/research-lab.sh run-public-daily 2026-11-26T07:30:00+08:00
+UMask=0077
+TimeoutStartSec=50min
+Restart=on-failure
+RestartSec=3min

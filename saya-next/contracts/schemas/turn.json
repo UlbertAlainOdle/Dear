@@ -1,0 +1,13 @@
+{
+  "$id": "urn:saya-next:turn",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["session_id", "commit_id", "content"],
+  "properties": {
+    "session_id": {"type": "string", "pattern": "^[0-9a-f-]{36}$"},
+    "commit_id": {"type": "string", "pattern": "^[a-zA-Z0-9_-]{8,100}$"},
+    "content": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "project_id": {"enum": [null, "tea", "other", "lamp"]},
+    "temporary": {"type": "boolean"}
+  }
+}

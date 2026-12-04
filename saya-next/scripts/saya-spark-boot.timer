@@ -1,0 +1,9 @@
+[Unit]
+Description=Start Saya recovery after the Spark user manager starts
+
+[Timer]
+OnStartupSec=10s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

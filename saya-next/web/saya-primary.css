@@ -1,0 +1,348 @@
+.saya-workspace-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px 10px 6px;
+  z-index: 1;
+}
+
+.saya-workspace-nav :is(a, button),
+.modal-header .saya-workspace-return {
+  min-height: 40px;
+  padding: 5px 6px;
+  display: grid;
+  place-items: center;
+  width: auto;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary, #eee);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.saya-workspace-nav [aria-current="page"],
+.saya-workspace-nav :is(a, button):hover,
+.modal-header .saya-workspace-return:hover {
+  border-color: var(--border-color, #ffffff26);
+  background: var(--bg-hover, #ffffff14);
+}
+
+.saya-workspace-nav :is(a, button):focus-visible,
+.modal-header .saya-workspace-return:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.saya-research-preview {
+  margin: 0 12px 8px;
+  font-size: .85rem;
+}
+
+.saya-research-preview summary {
+  cursor: pointer;
+  padding-block: 6px;
+}
+
+.saya-research-preview :is(p, ul) {
+  margin-block: 4px 0;
+}
+
+.saya-research-preview a {
+  display: block;
+  padding-block: 3px;
+  overflow-wrap: anywhere;
+}
+
+.saya-workspace-status:not(:empty) {
+  margin: 0 12px 6px;
+  color: var(--text-secondary, #adb0bc);
+  font-size: .8rem;
+}
+
+.saya-workspace-status:empty {
+  margin: 0;
+}
+
+.modal-header button.saya-workspace-return[data-saya-close-view] {
+  width: auto;
+  height: auto;
+  padding: 0 8px !important;
+  color: var(--text-primary, #eee) !important;
+}
+
+.saya-workspace-link {
+  color: var(--text-primary, #eee);
+  text-underline-offset: .2em;
+}
+
+#saya-memory-detail[hidden],
+#saya-followups[hidden],
+#saya-attachments[hidden],
+#memory-modal[data-saya-memory-detail] #modal-body,
+#memory-modal[data-saya-followups-open] #modal-body,
+#memory-modal[data-saya-attachments-open] #modal-body,
+#saya-research-draft[hidden],
+#saya-research-status:empty {
+  display: none;
+}
+
+.saya-memory-detail {
+  display: block;
+  overflow-y: auto;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.saya-memory-detail h2,
+.saya-memory-detail h3,
+.saya-memory-detail p {
+  margin: .65rem 0;
+}
+
+.saya-detail-actions, #saya-research-draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .75rem;
+}
+
+.saya-followup-list { padding-inline-start: 1.25rem; }
+.saya-followup-list li { margin-block: .5rem; }
+.saya-followup-edit textarea { display: block; width: min(100%, 36rem); margin-block: .5rem; }
+.saya-attachment-search { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.saya-attachment-search label { flex: 1 1 14rem; }
+.saya-attachment-search input { display: block; width: 100%; margin-block-start: .3rem; padding: .4rem .55rem; }
+.saya-attachment-list { display: grid; gap: .75rem; padding: 0; list-style: none; }
+.saya-attachment-list > li { padding: .65rem; border: 1px solid var(--border-default, #7775); border-radius: .6rem; }
+.saya-attachment-list summary { cursor: pointer; margin-block: .45rem; }
+
+.saya-detail-source {
+  border-inline-start: 2px solid var(--border-default, #7775);
+  padding-inline-start: .75rem;
+}
+
+.saya-memory-detail blockquote {
+  margin: .4rem 0 .75rem;
+  white-space: pre-wrap;
+}
+
+.saya-detail-content {
+  white-space: pre-wrap;
+}
+
+.saya-memory-detail textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: .25rem 0 .75rem;
+  padding: .45rem;
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface-input);
+}
+
+#saya-research-draft, #saya-research-status, .saya-sent-research {
+  margin: .35rem 0;
+  font-size: .86rem;
+  overflow-wrap: anywhere;
+}
+
+.saya-sent-research {
+  display: block;
+}
+
+#saya-voice-record {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #ffffff26;
+  border-radius: 50%;
+  background: #ffffff0a;
+  color: #dbdbe5;
+  cursor: pointer;
+}
+
+#saya-voice-record[hidden],
+#saya-voice-record .saya-record-stop,
+#saya-voice-record[data-recording="true"] .icn {
+  display: none;
+}
+
+#saya-voice-status:empty,
+#saya-voice-preview-status:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#saya-voice-record:hover:not(:disabled) {
+  background: #ffffff18;
+}
+
+#saya-voice-record:focus-visible {
+  outline: 2px solid #d0c2ff;
+  outline-offset: 2px;
+}
+
+#saya-voice-record:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+#saya-voice-record[data-recording="true"] {
+  background: #703c46;
+  color: #fff0f0;
+  border-color: #ed9da8;
+}
+
+#saya-voice-record[data-recording="true"] .saya-record-stop {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+#saya-voice-status {
+  width: 100%;
+  max-width: 800px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--text-secondary, #adb0bc);
+  font-size: .8rem;
+  line-height: 1.4;
+}
+
+.saya-spark-voice-settings {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ffffff1a;
+}
+
+.saya-spark-voice-actions,
+.saya-spark-voice-actions label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.saya-spark-voice-actions {
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.saya-tool-link {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+#saya-window-gate section {
+  width: min(100%, 480px);
+  box-sizing: border-box;
+}
+
+#saya-window-progress:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: #b8aefa;
+}
+
+#saya-window-step {
+  color: #bdb9ce;
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.saya-research-graph {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+}
+
+.saya-research-graph summary,
+.saya-research-graph a {
+  cursor: pointer;
+}
+
+.saya-research-graph form,
+.saya-research-graph label,
+.saya-research-graph .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.saya-research-graph form {
+  margin-top: 12px;
+}
+
+.saya-research-graph input[type="search"] {
+  width: min(15rem, 100%);
+  padding: 6px 8px;
+  color: var(--text-primary);
+  background: var(--surface-input);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.saya-research-graph button {
+  padding: 6px 10px;
+  color: var(--text-primary);
+  background: var(--surface-input);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.saya-research-graph button:disabled {
+  opacity: .55;
+}
+
+.saya-research-graph svg {
+  display: block;
+  width: min(100%, 520px);
+}
+
+.saya-research-graph .graph-edges {
+  stroke: #aea5d0;
+  fill: none;
+}
+
+.saya-research-graph .graph-nodes {
+  fill: var(--text-primary);
+  font-size: 17px;
+}
+
+.saya-research-graph .graph-node-status {
+  fill: var(--text-secondary);
+  font-size: 14px;
+}
+
+.saya-research-graph :focus-visible {
+  outline: 2px solid #d0c2ff;
+  outline-offset: 2px;
+}
+
+/* Keep reply controls usable where the floating MMD canvas crosses the chat. */
+.interaction-panel {
+  z-index: auto;
+}
+
+#chat-content .read-aloud-inline,
+#chat-content .memory-recall-audit {
+  position: relative;
+  z-index: 21;
+}
